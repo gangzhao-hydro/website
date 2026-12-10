@@ -3,7 +3,7 @@ permalink: /
 layout: archive
 title: "Gang Zhao"
 seo_title: "Gang Zhao - Flood Hydrology and Flood Risk Research"
-description: "Gang Zhao (ZHAO GANG) is an Assistant Professor at Institute of Science Tokyo and Principal Investigator of JSPS KAKENHI 24K17353, researching hydrology, hydroengineering and flood risk using physical models, remote sensing and AI."
+description: "Gang Zhao is an Assistant Professor at Institute of Science Tokyo working on flood hydrology, hydrodynamic modelling and flood risk."
 author_profile: true
 redirect_from:
   - /about/
@@ -13,26 +13,18 @@ redirect_from:
 <p class="profile-kicker">Flood hydrology &amp; risk</p>
 
 <div class="profile-intro">
-  <p class="profile-role">Assistant Professor · Principal Investigator</p>
+  <p class="profile-role">Assistant Professor</p>
   <p><strong>Institute of Science Tokyo (東京科学大学)</strong><br>
   Department of Transdisciplinary Science and Engineering<br>
   School of Environment and Society</p>
-  <p>I am Gang Zhao (赵刚; listed as ZHAO GANG in university and KAKEN records), an Assistant Professor at Institute of Science Tokyo and Principal Investigator of JSPS KAKENHI project 24K17353. My research is in hydrology, hydroengineering, and flood risk. I develop hydrological and hydrodynamic models that combine physical understanding, remote sensing, and artificial intelligence to improve flood prediction and risk assessment.</p>
+  <p>I’m Gang Zhao (赵刚), a hydrologist working on flash floods, river floods, and urban inundation. I combine hydrological and hydrodynamic modelling with satellite observations and machine learning to improve flood prediction and understand how flood risk changes.</p>
   <p><strong>Institutional email:</strong> <a href="mailto:zhao.g.eb91@m.isct.ac.jp">zhao.g.eb91@m.isct.ac.jp</a></p>
   <div class="profile-links" aria-label="Academic profiles and contact">
     <a href="https://strdb.s.isct.ac.jp/html/100003457_en.html" target="_blank" rel="noopener noreferrer">Official Science Tokyo faculty profile</a>
-    <a href="https://kaken.nii.ac.jp/en/grant/KAKENHI-PROJECT-24K17353/" target="_blank" rel="noopener noreferrer">KAKEN project record (PI)</a>
+    <a href="#funded-research">Funded research</a>
     <a href="{{ '/people/' | relative_url }}">Research team and students</a>
   </div>
 </div>
-
-## Academic appointment and research leadership
-
-My [official university faculty profile](https://strdb.s.isct.ac.jp/html/100003457_en.html){:target="_blank" rel="noopener noreferrer"} lists my appointment as **Assistant Professor, School of Environment and Society, Institute of Science Tokyo**.
-
-I lead **JSPS KAKENHI project 24K17353** as **Principal Investigator**, from **1 April 2024 to 31 March 2027**. The [official KAKEN project record](https://kaken.nii.ac.jp/en/grant/KAKENHI-PROJECT-24K17353/){:target="_blank" rel="noopener noreferrer"} identifies ZHAO GANG (researcher number **90985433**) as the PI and Institute of Science Tokyo as the research institution. The project is funded under the Grant-in-Aid for Early-Career Scientists programme, in **Basic Section 22040: Hydroengineering-related**.
-
-The project develops physics-guided deep learning for global flood models, incorporating river-network topology. Alongside this funded research, I supervise and mentor graduate research in flood hydrology. See [research team and students]({{ '/people/' | relative_url }}) and [all funded projects]({{ '/cv/#funded-research' | relative_url }}).
 
 ## Research
 
@@ -44,7 +36,11 @@ My research spans mountain flash floods, river floods, and urban inundation, wit
   <a class="topic--urban-flood" href="{{ '/research/#urban-floods' | relative_url }}"><strong>Urban floods</strong><span>Rapid inundation modelling and risk assessment</span></a>
 </div>
 
-I am also the lead recipient of [Kurata Grant 1666](https://www.hitachi-zaidan.com/global/topics/topics016.html) on representing levees in global flood models.
+## Funded research
+
+I am the **Principal Investigator** of [JSPS KAKENHI project 24K17353](https://kaken.nii.ac.jp/en/grant/KAKENHI-PROJECT-24K17353/){:target="_blank" rel="noopener noreferrer"} (April 2024–March 2027). The project develops physics-guided deep learning for global flood modelling, using the connectivity of river networks.
+
+[Kurata Grant 1666](https://www.hitachi-zaidan.com/global/topics/topics016.html) supports my work on representing levees in global flood models.
 
 [Funded projects]({{ '/cv/#funded-research' | relative_url }}) · [Research team and students]({{ '/people/' | relative_url }})
 

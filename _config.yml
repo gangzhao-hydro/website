@@ -11,7 +11,7 @@ locale                   : "en-GB"
 title                    : "Gang Zhao"
 title_separator          : "-"
 name                     : &name "Gang Zhao"
-description              : &description "Gang Zhao is an Assistant Professor at Institute of Science Tokyo and Principal Investigator of JSPS KAKENHI 24K17353. His research in hydrology and hydroengineering combines physical models, remote sensing and AI to study flood hazards and risk."
+description              : &description "Gang Zhao is an Assistant Professor at Institute of Science Tokyo. His research combines hydrology, hydrodynamic modelling, remote sensing and AI to study flood hazards and risk."
 url                      : https://gangzhao-hydro.github.io # the base hostname & protocol for your site
 baseurl                  : "/website" # the subpath of your GitHub Pages project site
 repository               : "gangzhao-hydro/website"
@@ -24,7 +24,7 @@ author:
   avatar           : "profile.jpg"
   name             : "Gang Zhao"
   pronouns         : # example: "she/her"  
-  bio              : "Assistant Professor & Principal Investigator"
+  bio              : "Assistant Professor"
   location         : "Yokohama, Japan"
   employer         : "Institute of Science Tokyo"
   uri              : "https://strdb.s.isct.ac.jp/html/100003457_en.html"

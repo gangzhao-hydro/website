@@ -1,14 +1,14 @@
 ---
 layout: archive
 title: "Contact"
-description: "Contact Gang Zhao, Assistant Professor and principal investigator at Institute of Science Tokyo, Yokohama Campus, G5 Building, Room 203."
+description: "Contact Gang Zhao, Assistant Professor at Institute of Science Tokyo, Yokohama Campus, G5 Building, Room 203."
 permalink: /contact/
 author_profile: true
 ---
 
 ## Gang Zhao
 
-Assistant Professor and Principal Investigator<br>
+Assistant Professor<br>
 Department of Transdisciplinary Science and Engineering<br>
 School of Environment and Society<br>
 Institute of Science Tokyo (東京科学大学)

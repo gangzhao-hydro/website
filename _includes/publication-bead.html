@@ -1,0 +1,36 @@
+{% assign topic_info = site.data.publication_topics.groups[include.topic] %}
+{% assign record_type = include.paper.type | default: 'Journal article' %}
+{% if include.doi contains 'ssrn' %}
+  {% assign record_type = 'Preprint' %}
+{% elsif include.doi == '' and include.paper.type == nil %}
+  {% assign record_type = 'Publication record' %}
+{% endif %}
+{% assign record_url = include.paper.url %}
+{% if include.doi != '' %}{% assign record_url = include.doi | prepend: 'https://doi.org/' %}{% endif %}
+{% assign destination = record_url | default: site.author.googlescholar %}
+{% assign venue = include.paper.venue %}
+{% if venue == nil and include.doi contains 'ssrn' %}{% assign venue = 'SSRN' %}{% endif %}
+{% capture citation_line %}{% if venue and venue != '' %}{{ venue }} · {% endif %}{{ include.year }}{% endcapture %}
+<div class="paper-piece topic--{{ include.topic }}">
+  <a class="paper-bead" href="{{ destination | escape }}" target="_blank" rel="noopener noreferrer"
+    data-paper-title="{{ include.paper.title | escape }}"
+    data-paper-citation="{{ citation_line | escape }}"
+    aria-label="{{ include.paper.title | escape }} — {{ citation_line | escape }}"
+    title="{{ include.paper.title | escape }} — {{ citation_line | escape }}">
+    <span class="bead-character" aria-hidden="true">
+      <span class="bead-character__body"><span class="bead-character__mouth"></span></span>
+      <span class="bead-character__crumb"></span>
+    </span>
+  </a>
+  <template>
+    <p class="paper-dialog__tag">{{ topic_info.label | escape }} · {{ record_type | escape }}</p>
+    <h2 id="paper-dialog-title">{{ include.paper.title | escape }}</h2>
+    <p class="paper-dialog__venue">{{ citation_line | escape }}</p>
+    {% if include.paper.authors and include.paper.authors != '' %}
+      <p>{{ include.paper.authors | escape | replace: 'Zhao, Gang', '<strong>Zhao, Gang</strong>' | replace: 'Gang Zhao', '<strong>Gang Zhao</strong>' }}</p>
+    {% endif %}
+    {% if include.paper.summary %}<p>{{ include.paper.summary | escape }}</p>{% endif %}
+    {% if include.doi != '' %}<p class="paper-dialog__doi">DOI {{ include.doi | escape }}</p>{% endif %}
+    <a class="site-pill site-pill--dark" href="{{ destination | escape }}" target="_blank" rel="noopener noreferrer">{% if record_url == nil or record_url == '' %}Open Google Scholar{% elsif record_type == 'Preprint' %}Open preprint{% elsif record_type == 'Conference abstract' %}Open conference abstract{% else %}View article{% endif %} <span aria-hidden="true">↗</span></a>
+  </template>
+</div>

@@ -8,12 +8,11 @@ author_profile: true
 
 I supervise and mentor graduate research in flood hydrology, hydrodynamic modelling, remote sensing, and artificial intelligence at Institute of Science Tokyo.
 
-## Principal investigator
+## Faculty
 
 **Gang Zhao** — Assistant Professor, Department of Transdisciplinary Science and Engineering, School of Environment and Society, Institute of Science Tokyo.<br>
-Principal Investigator, **JSPS KAKENHI 24K17353**, April 2024–March 2027 (researcher number 90985433).<br>
 Institutional email: [zhao.g.eb91@m.isct.ac.jp](mailto:zhao.g.eb91@m.isct.ac.jp).<br>
-[Official university profile](https://strdb.s.isct.ac.jp/html/100003457_en.html) · [Official KAKEN project record (PI)](https://kaken.nii.ac.jp/en/grant/KAKENHI-PROJECT-24K17353/) · [Funded projects]({{ '/cv/#funded-research' | relative_url }})
+[Official university profile](https://strdb.s.isct.ac.jp/html/100003457_en.html) · [Funded projects]({{ '/cv/#funded-research' | relative_url }})
 
 ## Postdoctoral researcher
 

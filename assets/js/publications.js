@@ -98,6 +98,7 @@
     arenas = collections.filter(function (collection) { return !collection.section.hidden; }).map(function (collection) {
       var floor = collection.section.querySelector(".paper-tray__beads");
       floor.classList.add("is-roaming");
+      floor.querySelectorAll(".tray-fruit").forEach(function (fruit) { fruit.remove(); });
       var pieces = collection.pieces.filter(function (piece) { return !piece.element.hidden; });
       var size = pieces.length ? pieces[0].element.offsetWidth : 48;
       var width = floor.clientWidth;
@@ -105,7 +106,7 @@
       var rows = Math.ceil(pieces.length / columns);
       var height = Math.max(164, rows * (size + 24));
       floor.style.height = height + "px";
-      var arena = { width: width, height: height, particles: [] };
+      var arena = { width: width, height: height, particles: [], fruits: [] };
       pieces.forEach(function (piece, index) {
         var row = Math.floor(index / columns);
         var count = Math.min(columns, pieces.length - row * columns);
@@ -123,7 +124,62 @@
         arena.particles.push(particle);
         paint(particle);
       });
+      for (var i = 0; i < Math.min(3, Math.ceil(pieces.length / 4)); i += 1) {
+        var fruitElement = document.createElement("span");
+        fruitElement.className = "tray-fruit";
+        fruitElement.setAttribute("aria-hidden", "true");
+        fruitElement.hidden = true;
+        floor.appendChild(fruitElement);
+        arena.fruits.push({ element: fruitElement, active: false, timer: i * 2 + Math.random() * 2, hunter: null });
+      }
       return arena;
+    });
+  }
+
+  function spawnFruit(fruit, arena) {
+    // Leave space around a new fruit so it can be seen before someone eats it.
+    var margin = Math.min(32, arena.width / 2);
+    var point = null;
+    for (var attempt = 0; attempt < 24; attempt += 1) {
+      var x = margin + Math.random() * Math.max(0, arena.width - margin * 2);
+      var y = 30 + Math.random() * Math.max(0, arena.height - 60);
+      var clear = arena.particles.every(function (particle) {
+        return Math.hypot(x - particle.x - particle.size / 2, y - particle.y - particle.size / 2) > particle.size * .9;
+      }) && arena.fruits.every(function (other) {
+        return !other.active || Math.hypot(x - other.x, y - other.y) > 55;
+      });
+      if (clear) { point = { x: x, y: y }; break; }
+    }
+    if (!point) { fruit.timer = 1; return; }
+    fruit.x = point.x;
+    fruit.y = point.y;
+    fruit.active = true;
+    fruit.hunter = null;
+    fruit.element.textContent = ["🍓", "🍒", "🍊", "🍇", "🍎"][Math.floor(Math.random() * 5)];
+    fruit.element.style.left = fruit.x + "px";
+    fruit.element.style.top = fruit.y + "px";
+    fruit.element.classList.remove("is-eaten");
+    fruit.element.hidden = false;
+  }
+
+  function findFruit(arena, dt) {
+    arena.particles.forEach(function (particle) { particle.food = null; particle.still = pinned(particle); });
+    arena.fruits.forEach(function (fruit) {
+      if (!fruit.active) {
+        fruit.timer -= dt;
+        if (fruit.timer <= 0) spawnFruit(fruit, arena);
+      }
+      if (!fruit.active) return;
+      if (!fruit.hunter || fruit.hunter.still || fruit.hunter.food) {
+        var nearest = Infinity;
+        fruit.hunter = null;
+        arena.particles.forEach(function (particle) {
+          if (particle.still || particle.food) return;
+          var distance = Math.hypot(fruit.x - particle.x - particle.size / 2, fruit.y - particle.y - particle.size / 2);
+          if (distance < nearest) { nearest = distance; fruit.hunter = particle; }
+        });
+      }
+      if (fruit.hunter) fruit.hunter.food = fruit;
     });
   }
 
@@ -157,16 +213,19 @@
     previousTime = time;
     if (!document.hidden && !reducedMotion.matches && !dialog.open && !library.classList.contains("motion-paused")) {
       arenas.forEach(function (arena) {
+        findFruit(arena, dt);
         arena.particles.forEach(function (particle) {
-          particle.still = pinned(particle);
           if (particle.still) return;
           particle.turnIn -= dt;
-          if (particle.turnIn <= 0) {
+          if (particle.food) {
+            particle.target = Math.atan2(particle.food.y - particle.y - particle.size / 2, particle.food.x - particle.x - particle.size / 2);
+          } else if (particle.turnIn <= 0) {
             particle.target = particle.angle + (Math.random() - .5) * Math.PI * 1.5;
             particle.turnIn = 3 + Math.random() * 5;
           }
           var difference = Math.atan2(Math.sin(particle.target - particle.angle), Math.cos(particle.target - particle.angle));
-          particle.angle += Math.max(-dt * .65, Math.min(dt * .65, difference));
+          var turnSpeed = particle.food ? 1.3 : .65;
+          particle.angle += Math.max(-dt * turnSpeed, Math.min(dt * turnSpeed, difference));
           particle.x += Math.cos(particle.angle) * particle.speed * dt;
           particle.y += Math.sin(particle.angle) * particle.speed * dt;
           contain(particle, arena);
@@ -197,6 +256,18 @@
               contain(b, arena);
             }
           });
+        });
+        arena.fruits.forEach(function (fruit) {
+          if (!fruit.active) return;
+          var eater = arena.particles.find(function (particle) {
+            return !particle.still && Math.hypot(fruit.x - particle.x - particle.size / 2, fruit.y - particle.y - particle.size / 2) < particle.size * .44;
+          });
+          if (eater) {
+            fruit.active = false;
+            fruit.hunter = null;
+            fruit.timer = 4 + Math.random() * 5;
+            fruit.element.classList.add("is-eaten");
+          }
         });
         arena.particles.forEach(paint);
       });

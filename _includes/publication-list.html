@@ -18,7 +18,10 @@
     <div class="library-hero__copy">
       <h1>{{ page.title | escape }}</h1>
       <p>Choose a bead to explore a publication.</p>
-      <a class="site-pill site-pill--dark" href="{{ site.author.googlescholar | escape }}" target="_blank" rel="noopener noreferrer">Google Scholar <span aria-hidden="true">↗</span></a>
+      <div class="library-hero__actions">
+        <a class="site-pill site-pill--dark" href="{{ site.author.googlescholar | escape }}" target="_blank" rel="noopener noreferrer">Google Scholar <span aria-hidden="true">↗</span></a>
+        <button class="site-pill library-motion-toggle" type="button" aria-pressed="false" hidden>Pause animation</button>
+      </div>
     </div>
     <div class="library-hero__tools" data-publication-search hidden>
       <label for="publication-search">Find a paper</label>

@@ -8,6 +8,7 @@
   var input = tools.querySelector("input");
   var status = tools.querySelector("[aria-live]");
   var empty = library.querySelector(".library-empty");
+  var motionToggle = library.querySelector(".library-motion-toggle");
   var peek = library.querySelector(".paper-peek");
   var peekTitle = peek.querySelector("strong");
   var peekCitation = peek.querySelector("span");
@@ -101,6 +102,11 @@
   window.addEventListener("resize", function () { hidePeek(); });
 
   tools.hidden = false;
+  motionToggle.hidden = false;
+  motionToggle.addEventListener("click", function () {
+    var paused = library.classList.toggle("motion-paused");
+    motionToggle.setAttribute("aria-pressed", String(paused));
+  });
   input.addEventListener("input", filter);
   filter();
 }());

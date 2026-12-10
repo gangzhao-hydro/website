@@ -154,6 +154,7 @@
     fruit.x = point.x;
     fruit.y = point.y;
     fruit.active = true;
+    fruit.hideIn = 0;
     fruit.hunter = null;
     fruit.element.textContent = ["🍓", "🍒", "🍊", "🍇", "🍎"][Math.floor(Math.random() * 5)];
     fruit.element.style.left = fruit.x + "px";
@@ -166,6 +167,10 @@
     arena.particles.forEach(function (particle) { particle.food = null; particle.still = pinned(particle); });
     arena.fruits.forEach(function (fruit) {
       if (!fruit.active) {
+        if (fruit.hideIn > 0) {
+          fruit.hideIn = Math.max(0, fruit.hideIn - dt);
+          if (fruit.hideIn === 0) fruit.element.hidden = true;
+        }
         fruit.timer -= dt;
         if (fruit.timer <= 0) spawnFruit(fruit, arena);
       }
@@ -266,6 +271,7 @@
             fruit.active = false;
             fruit.hunter = null;
             fruit.timer = 4 + Math.random() * 5;
+            fruit.hideIn = .24;
             fruit.element.classList.add("is-eaten");
           }
         });

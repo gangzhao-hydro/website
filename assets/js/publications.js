@@ -119,7 +119,12 @@
           angle: Math.random() * Math.PI * 2,
           target: Math.random() * Math.PI * 2,
           speed: 10 + Math.random() * 6,
-          turnIn: 2 + Math.random() * 5
+          turnIn: 2 + Math.random() * 5,
+          growth: 1,
+          targetGrowth: 1,
+          hunger: 0,
+          resetIn: 0,
+          fedFor: 0
         };
         arena.particles.push(particle);
         paint(particle);
@@ -144,7 +149,7 @@
       var x = margin + Math.random() * Math.max(0, arena.width - margin * 2);
       var y = 30 + Math.random() * Math.max(0, arena.height - 60);
       var clear = arena.particles.every(function (particle) {
-        return Math.hypot(x - particle.x - particle.size / 2, y - particle.y - particle.size / 2) > particle.size * .9;
+        return Math.hypot(x - particle.x - particle.size / 2, y - particle.y - particle.size / 2) > bodyRadius(particle) + 22;
       }) && arena.fruits.every(function (other) {
         return !other.active || Math.hypot(x - other.x, y - other.y) > 55;
       });
@@ -175,11 +180,11 @@
         if (fruit.timer <= 0) spawnFruit(fruit, arena);
       }
       if (!fruit.active) return;
-      if (!fruit.hunter || fruit.hunter.still || fruit.hunter.food) {
+      if (!fruit.hunter || fruit.hunter.still || fruit.hunter.food || fruit.hunter.resetIn > 0) {
         var nearest = Infinity;
         fruit.hunter = null;
         arena.particles.forEach(function (particle) {
-          if (particle.still || particle.food) return;
+          if (particle.still || particle.food || particle.resetIn > 0) return;
           var distance = Math.hypot(fruit.x - particle.x - particle.size / 2, fruit.y - particle.y - particle.size / 2);
           if (distance < nearest) { nearest = distance; fruit.hunter = particle; }
         });
@@ -191,6 +196,33 @@
   function paint(particle) {
     particle.element.style.transform = "translate3d(" + particle.x.toFixed(2) + "px," + particle.y.toFixed(2) + "px,0)";
     particle.element.style.setProperty("--bead-facing", Math.cos(particle.angle) < 0 ? "-1" : "1");
+    particle.element.style.setProperty("--bead-growth", particle.growth.toFixed(3));
+    particle.element.classList.toggle("is-fed", particle.fedFor > 0);
+    particle.element.classList.toggle("is-full", particle.resetIn > 0);
+  }
+
+  function bodyRadius(particle) {
+    return particle.size * .42 * particle.growth;
+  }
+
+  function updateGrowth(particle, dt) {
+    particle.hunger += dt;
+    particle.fedFor = Math.max(0, particle.fedFor - dt);
+    if (particle.resetIn > 0) {
+      particle.resetIn = Math.max(0, particle.resetIn - dt);
+      if (particle.resetIn === 0) { particle.targetGrowth = 1; particle.hunger = 0; }
+    } else if (particle.hunger > 18) {
+      particle.targetGrowth = Math.max(.72, particle.targetGrowth - dt * .012);
+    }
+    var change = particle.targetGrowth - particle.growth;
+    particle.growth += Math.max(-dt * .8, Math.min(dt * .8, change));
+  }
+
+  function feed(particle) {
+    particle.hunger = 0;
+    particle.fedFor = 1.1;
+    particle.targetGrowth = Math.min(1.66, particle.targetGrowth + .22);
+    if (particle.targetGrowth >= 1.66) particle.resetIn = 1.6;
   }
 
   function pinned(particle) {
@@ -198,18 +230,19 @@
   }
 
   function contain(particle, arena) {
-    var maxX = Math.max(0, arena.width - particle.size);
-    var maxY = Math.max(0, arena.height - particle.size);
-    if ((particle.x <= 0 && Math.cos(particle.angle) < 0) || (particle.x >= maxX && Math.cos(particle.angle) > 0)) {
+    var inset = Math.max(0, bodyRadius(particle) - particle.size / 2) + 3;
+    var maxX = Math.max(inset, arena.width - particle.size - inset);
+    var maxY = Math.max(inset, arena.height - particle.size - inset);
+    if ((particle.x <= inset && Math.cos(particle.angle) < 0) || (particle.x >= maxX && Math.cos(particle.angle) > 0)) {
       particle.angle = Math.PI - particle.angle;
       particle.target = particle.angle;
     }
-    if ((particle.y <= 0 && Math.sin(particle.angle) < 0) || (particle.y >= maxY && Math.sin(particle.angle) > 0)) {
+    if ((particle.y <= inset && Math.sin(particle.angle) < 0) || (particle.y >= maxY && Math.sin(particle.angle) > 0)) {
       particle.angle = -particle.angle;
       particle.target = particle.angle;
     }
-    particle.x = Math.max(0, Math.min(maxX, particle.x));
-    particle.y = Math.max(0, Math.min(maxY, particle.y));
+    particle.x = Math.max(inset, Math.min(maxX, particle.x));
+    particle.y = Math.max(inset, Math.min(maxY, particle.y));
   }
 
   var previousTime = 0;
@@ -221,6 +254,7 @@
         findFruit(arena, dt);
         arena.particles.forEach(function (particle) {
           if (particle.still) return;
+          updateGrowth(particle, dt);
           particle.turnIn -= dt;
           if (particle.food) {
             particle.target = Math.atan2(particle.food.y - particle.y - particle.size / 2, particle.food.x - particle.x - particle.size / 2);
@@ -241,7 +275,7 @@
             var dx = b.x - a.x;
             var dy = b.y - a.y;
             var distance = Math.hypot(dx, dy);
-            var separation = (a.size + b.size) / 2 + 3;
+            var separation = Math.max(a.size / 2, bodyRadius(a)) + Math.max(b.size / 2, bodyRadius(b)) + 3;
             if (distance >= separation || (a.still && b.still)) return;
             var nx = distance ? dx / distance : 1;
             var ny = distance ? dy / distance : 0;
@@ -265,9 +299,10 @@
         arena.fruits.forEach(function (fruit) {
           if (!fruit.active) return;
           var eater = arena.particles.find(function (particle) {
-            return !particle.still && Math.hypot(fruit.x - particle.x - particle.size / 2, fruit.y - particle.y - particle.size / 2) < particle.size * .44;
+            return !particle.still && particle.resetIn === 0 && Math.hypot(fruit.x - particle.x - particle.size / 2, fruit.y - particle.y - particle.size / 2) < bodyRadius(particle) + 2;
           });
           if (eater) {
+            feed(eater);
             fruit.active = false;
             fruit.hunter = null;
             fruit.timer = 4 + Math.random() * 5;

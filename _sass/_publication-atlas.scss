@@ -223,34 +223,74 @@
   position: relative;
   width: 84%;
   height: 84%;
-  filter: drop-shadow(1px 4px 2px rgba(22, 58, 72, .24));
-  transform: scaleX(var(--bead-facing, 1));
+  filter: drop-shadow(0 2px 0 rgba(76, 50, 78, .3)) drop-shadow(1px 4px 2px rgba(22, 58, 72, .17));
+  transform: scaleX(var(--bead-facing, 1)) scale(var(--bead-growth, 1));
+  // Motion and growth are interpolated by the simulation, not global theme transitions.
+  transition: none;
+
+  &::after {
+    content: "✦";
+    position: absolute;
+    top: -24%;
+    left: 0;
+    color: #ffdb79;
+    font-size: 21px;
+    line-height: 1;
+    text-shadow: 1px 0 #8b628c, -1px 0 #8b628c, 0 1px #8b628c, 0 -1px #8b628c;
+    opacity: 0;
+  }
 }
 
 .bead-character__body {
   position: absolute;
   inset: 0;
+  transition: none;
   border-radius: 50%;
   clip-path: polygon(100% 6%, 48% 50%, 100% 94%, 100% 100%, 0 100%, 0 0, 100% 0);
-  background: radial-gradient(circle at 30% 22%, var(--bead-light), var(--bead-mid) 58%, var(--bead-dark));
-  box-shadow: inset -2px -3px 3px rgba(104, 47, 55, .15);
+  border: 1.5px solid #65465e;
+  background:
+    radial-gradient(ellipse 20% 10% at 25% 15%, rgba(255, 255, 255, .8) 90%, transparent 100%),
+    radial-gradient(circle at 32% 22%, var(--bead-light) 0 30%, var(--bead-mid) 32% 73%, var(--bead-dark) 76%);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .7);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 57%;
+    left: 23%;
+    width: 24%;
+    height: 13%;
+    border-radius: 50%;
+    background: repeating-linear-gradient(110deg, #ee7c9d 0 2px, #f5a6ba 2px 4px);
+    opacity: .8;
+  }
 
   &::after {
     content: "";
     position: absolute;
-    top: 18%;
-    left: 44%;
-    width: 12%;
-    height: 17%;
+    top: 17%;
+    left: 40%;
+    width: 19%;
+    height: 28%;
     border-radius: 50%;
-    background: radial-gradient(circle at 40% 25%, #fff 0 17%, #392c45 23%);
+    border: 1px solid #3f2b49;
+    background:
+      radial-gradient(ellipse 32% 23% at 32% 25%, #fff 95%, transparent),
+      radial-gradient(circle at 70% 66%, #fff 0 10%, transparent 12%),
+      linear-gradient(#32213f 42%, #9f77bf 100%);
   }
 }
+
+.is-fed .bead-character::after { opacity: 1; }
+.is-full .bead-character::after { opacity: 1; color: #fff3a0; }
+.is-fed .bead-character__body::before { opacity: 1; }
 
 .paper-piece { --chomp-duration: 1.1s; }
 .paper-piece:nth-child(3n + 1) { --chomp-duration: 1.35s; }
 .paper-piece:nth-child(3n + 2) { --chomp-duration: .95s; }
 .paper-piece:nth-child(4n) { --chomp-duration: 1.5s; }
+.paper-piece:nth-child(4n) .bead-character__body::after { border-radius: 45% 55% 45% 55%; }
+.paper-piece:nth-child(5n) .bead-character__body::before { background: #e98dba; }
 
 // Absolute positioning is enabled only after the script has measured the tray.
 .paper-collection .paper-tray .paper-tray__beads.is-roaming {
@@ -259,7 +299,7 @@
   max-width: none;
   overflow: hidden;
 
-  .paper-piece { position: absolute; top: 0; left: 0; will-change: transform; }
+  .paper-piece { position: absolute; top: 0; left: 0; will-change: transform; transition: none; }
   .paper-piece:has(.paper-bead:hover), .paper-piece:has(.paper-bead:focus-visible) { z-index: 2; }
 }
 

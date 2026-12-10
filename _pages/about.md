@@ -17,7 +17,7 @@ redirect_from:
   <p><strong>Institute of Science Tokyo (東京科学大学)</strong><br>
   Department of Transdisciplinary Science and Engineering<br>
   School of Environment and Society</p>
-  <p>I’m Gang Zhao (赵刚), a hydrologist working on flash floods, river floods, and urban inundation. I combine hydrological and hydrodynamic modelling with satellite observations and machine learning to improve flood prediction and understand how flood risk changes.</p>
+  <p>I’m Gang Zhao (赵刚), a hydrologist working on flood hydrology.</p>
   <p><strong>Institutional email:</strong> <a href="mailto:zhao.g.eb91@m.isct.ac.jp">zhao.g.eb91@m.isct.ac.jp</a></p>
   <div class="profile-links" aria-label="Academic profiles and contact">
     <a href="https://strdb.s.isct.ac.jp/html/100003457_en.html" target="_blank" rel="noopener noreferrer">Official Science Tokyo faculty profile</a>
@@ -58,7 +58,7 @@ I am the **Principal Investigator** of [JSPS KAKENHI project 24K17353](https://k
 
 I completed my PhD in Physical Geography at the University of Bristol in 2022, supervised by Professor Paul Bates and Professor Jeff Neal. From May 2022 to March 2024, I was a Project Researcher at the Institute of Industrial Science, The University of Tokyo, working with [Dr. Dai Yamazaki](https://global-hydrodynamics.github.io/) on the CaMa-Flood global hydrodynamic model.
 
-Since April 2024, I have also held a concurrent appointment as an Associate Research Fellow (協力研究員) at the Institute of Industrial Science, The University of Tokyo. My research experience includes collaboration with FATHOM and GAIA Vision Inc. on flood modelling.
+Since April 2024, I have also held a concurrent appointment as an Associate Research Fellow at the Institute of Industrial Science, The University of Tokyo. My research experience includes collaboration with FATHOM and GAIA Vision Inc. on flood modelling.
 
 [Full CV]({{ '/cv/' | relative_url }})
 

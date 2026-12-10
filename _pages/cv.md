@@ -14,8 +14,8 @@ redirect_from:
 
 ## Education
 
-* 2022: Ph.D. in Physical Geography, University of Bristol, UK
-* 2016: M.S. in Hydrology and Water Resources, Beijing Normal University, China
+* 2022: Ph.D. in Physical Geography, University of Bristol, UK.<br>Supervisors: Paul Bates and Jeff Neal.
+* 2016: M.S. in Hydrology and Water Resources, Beijing Normal University, China.<br>Supervisor: Zongxue Xu.
 * 2013: B.S. in Hydrology and Water Resources, Wuhan University, China
 
 ## Appointments
@@ -23,7 +23,7 @@ redirect_from:
 * 2024–present: Assistant Professor
   * Department of Transdisciplinary Science and Engineering, School of Environment and Society, Institute of Science Tokyo, Japan (Tokyo Institute of Technology before the October 2024 university merger).
 
-* April 2024–present: Associate Research Fellow (協力研究員; concurrent appointment)
+* April 2024–present: Associate Research Fellow (concurrent appointment)
   * Institute of Industrial Science, The University of Tokyo, Japan
 
 * May 2022–March 2024: Project Researcher

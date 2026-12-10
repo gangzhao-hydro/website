@@ -39,9 +39,9 @@ The project develops physics-guided deep learning for global flood models, incor
 My research spans mountain flash floods, river floods, and urban inundation, with an emphasis on data-scarce regions and the effects of flood protection under climate change.
 
 <div class="research-overview">
-  <a href="{{ '/research/#mountain-flash-floods' | relative_url }}"><strong>Flash floods</strong><span>Catchment networks, AI, and early warning</span></a>
-  <a href="{{ '/research/#river-floods' | relative_url }}"><strong>River floods</strong><span>Global hydrodynamics and flood protection</span></a>
-  <a href="{{ '/research/#urban-floods' | relative_url }}"><strong>Urban floods</strong><span>Rapid inundation modelling and risk assessment</span></a>
+  <a class="topic--flash-flood" href="{{ '/research/#mountain-flash-floods' | relative_url }}"><strong>Flash floods</strong><span>Catchment networks, AI, and early warning</span></a>
+  <a class="topic--river-flood" href="{{ '/research/#river-floods' | relative_url }}"><strong>River floods</strong><span>Global hydrodynamics and flood protection</span></a>
+  <a class="topic--urban-flood" href="{{ '/research/#urban-floods' | relative_url }}"><strong>Urban floods</strong><span>Rapid inundation modelling and risk assessment</span></a>
 </div>
 
 I am also the lead recipient of [Kurata Grant 1666](https://www.hitachi-zaidan.com/global/topics/topics016.html) on representing levees in global flood models.
@@ -52,10 +52,11 @@ I am also the lead recipient of [Kurata Grant 1666](https://www.hitachi-zaidan.c
 
 <ul class="selected-work">
   <li><a href="https://doi.org/10.1029/2025WR041360">A Graph-Based Deep Learning Approach for Daily Flash Flood Susceptibility Modeling in China</a><span>Water Resources Research · 2026</span></li>
+  <li><a href="https://doi.org/10.1038/s41893-026-01896-7">Future flood risk concentration for residents near small rivers across the USA</a><span>Nature Sustainability · 2026</span></li>
   <li><a href="https://doi.org/10.1029/2024WR039790">Developing a Levee Module for Global Flood Modeling With a Reach-Level Parameterization Approach</a><span>Water Resources Research · 2025</span></li>
 </ul>
 
-[View publication list]({{ '/publications/' | relative_url }})
+<a class="site-pill site-pill--dark" href="{{ '/publications/' | relative_url }}">Explore publications <span aria-hidden="true">→</span></a>
 
 ## Background
 

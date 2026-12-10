@@ -1,8 +1,20 @@
-/* A quiet, readable academic profile, shared by the main pages. */
-$academic-ink: #20374a;
-$academic-link: #176978;
+/* Shared typography and visual language for the research site. */
+@font-face {
+  font-family: Geist;
+  src: url("../fonts/geist-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+}
 
-body { color: #34434f; }
+$academic-ink: #13223a;
+$academic-link: #18556f;
+$academic-font: Geist, "Helvetica Neue", Arial, sans-serif;
+
+body { color: #30435b; background: #f8fafc; font-family: $academic-font; }
+h1, h2, h3, h4, h5, h6, .author__name, .author__bio, .author__urls,
+.masthead__inner-wrap, .page__footer { font-family: $academic-font; }
+h1, h2, h3 { letter-spacing: -.035em; }
 
 a { color: $academic-link; }
 a:visited { color: #315b71; }
@@ -12,8 +24,9 @@ a:focus-visible, button:focus-visible {
   outline-offset: 4px;
 }
 
-.masthead { border-top: 3px solid $academic-link; }
+.masthead { background: #fff; border-bottom-color: #dce5ef; }
 .masthead__menu-item--lg { padding-right: 1.5em; }
+.greedy-nav { background: #fff; }
 .greedy-nav a { color: $academic-ink; }
 .greedy-nav a[aria-current="page"] { color: $academic-link; text-decoration: underline; text-underline-offset: 6px; }
 
@@ -23,8 +36,8 @@ a:focus-visible, button:focus-visible {
 
   .page__title {
     color: $academic-ink;
-    font-size: 2em;
-    line-height: 1.2;
+    font-size: clamp(2.15rem, 4vw, 3.15rem);
+    line-height: 1.04;
     margin-bottom: 0.6em;
   }
 
@@ -51,11 +64,11 @@ a:focus-visible, button:focus-visible {
 }
 
 .profile-intro {
-  padding: 1.3em 1.5em;
+  padding: clamp(1.15rem, 3.2vw, 2.35rem);
   margin: 1.5em 0 2em;
-  background: #f3f7f8;
-  border-left: 3px solid $academic-link;
-  border-radius: 0 6px 6px 0;
+  background: linear-gradient(122deg, #edf7ff, #dcecff 63%, #e5f3f6);
+  border: 1px solid #d8e6f2;
+  border-radius: 24px;
 
   p { margin: 0 0 1em; }
   .profile-role { color: $academic-ink; font-weight: 650; }
@@ -78,11 +91,12 @@ a:focus-visible, button:focus-visible {
   a {
     display: block;
     padding: 1em;
-    border: 1px solid #dde6eb;
-    border-radius: 6px;
+    border: 1px solid var(--topic-border, #dce7f3);
+    border-radius: 16px;
+    background: var(--topic-wash, #fff);
     text-decoration: none;
   }
-  a:hover { background: #f3f7f8; text-decoration: none; }
+  a:hover { box-shadow: 0 5px 16px rgba(27, 55, 85, .11); text-decoration: none; }
   strong { display: block; margin-bottom: 0.35em; }
   span { display: block; font-size: 0.82em; line-height: 1.55; color: #536572; }
 }
@@ -105,23 +119,12 @@ a:focus-visible, button:focus-visible {
   figcaption { margin-top: 0.7em; font-family: $sans-serif; font-size: 0.8em; line-height: 1.6; color: #586b78; }
 }
 
-.publist {
-  padding-left: 1.4em;
-
-  li { padding: 0 0 1.1em 0.3em; margin-bottom: 1.1em; border-bottom: 1px solid #e6edef; }
-  .publication-title { display: block; font-weight: 600; line-height: 1.55; }
-  .publication-authors { display: block; margin-top: 0.45em; font-size: 0.82em; color: #586b78; }
-  .publication-venue { display: block; margin-top: 0.2em; font-size: 0.88em; }
-}
-
 @media (min-width: 1024px) {
   .sidebar { top: $masthead-height; padding-top: 2em; height: calc(100vh - 70px); padding-bottom: 2em; }
   .archive { padding-left: 3%; padding-right: 2%; }
 }
 
 @media (max-width: 700px) {
-  .archive .page__title { font-size: 1.7em; }
-  .profile-intro { padding: 1em; }
   .research-overview { grid-template-columns: 1fr; }
   .profile-links a { padding: 0.25em 0; }
 }

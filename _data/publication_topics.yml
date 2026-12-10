@@ -1,0 +1,33 @@
+groups:
+  latest:
+    label: 2026 Publications
+  flash-flood:
+    label: Flash Flood
+  river-flood:
+    label: River Flood
+  urban-flood:
+    label: Urban Flood
+  other:
+    label: Other Publications
+
+# Prefer the verified version of record when ORCID also lists the draft.
+canonical_keys:
+  "the impact of the spatiotemporal structure of rainfall on flood frequency over a piedmont urban basin: an approach coupling machine learning and hydrologic modeling": 10.1016/j.jhydrol.2025.133160
+  10.2139/ssrn.4917664: 10.1016/j.jhydrol.2025.133160
+
+# Explicit themes for ORCID entries. Curated records may specify a topic directly.
+by_doi:
+  10.1016/j.ecolind.2025.113698: flash-flood
+  10.3390/rs16020320: flash-flood
+  10.1029/2024wr039790: river-flood
+  10.1029/2024ms004379: river-flood
+  10.1029/2024wr037620: river-flood
+  10.1016/j.jhydrol.2024.130960: river-flood
+  10.1029/2022wr032395: river-flood
+  10.5194/hess-25-5981-2021: river-flood
+  10.1016/j.jhydrol.2025.133796: urban-flood
+  10.1016/j.jhydrol.2024.132551: urban-flood
+  10.1016/j.watres.2024.122816: urban-flood
+  10.1007/s13753-024-00592-4: urban-flood
+  10.1029/2023ef004412: urban-flood
+  10.1016/j.jhydrol.2023.130040: urban-flood

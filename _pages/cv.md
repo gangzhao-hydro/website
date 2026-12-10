@@ -4,6 +4,7 @@ title: "CV"
 description: "Curriculum vitae of Gang Zhao, Assistant Professor at Institute of Science Tokyo, including appointments, PI grants, education, and teaching."
 permalink: /cv/
 author_profile: true
+layout_style: cv-page
 redirect_from:
   - /resume
 ---

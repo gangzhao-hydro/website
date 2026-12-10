@@ -4,6 +4,7 @@ title: "Research Team and Students"
 description: "Postdoctoral researchers, visiting scholars, and current and former master's students working with Gang Zhao, with research topics in flood and hydrological modelling."
 permalink: /people/
 author_profile: true
+layout_style: people-page
 ---
 
 I supervise and mentor graduate research in flood hydrology, hydrodynamic modelling, remote sensing, and artificial intelligence at Institute of Science Tokyo.

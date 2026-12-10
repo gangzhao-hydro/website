@@ -5,6 +5,7 @@ title: "Gang Zhao"
 seo_title: "Gang Zhao - Flood Hydrology and Flood Risk Research"
 description: "Gang Zhao is an Assistant Professor at Institute of Science Tokyo working on flood hydrology, hydrodynamic modelling and flood risk."
 author_profile: true
+layout_style: home-page
 redirect_from:
   - /about/
   - /about.html
@@ -13,6 +14,7 @@ redirect_from:
 <p class="profile-kicker">Flood hydrology &amp; risk</p>
 
 <div class="profile-intro">
+  <div class="profile-intro__content">
   <p class="profile-role">Assistant Professor</p>
   <p><strong>Institute of Science Tokyo (東京科学大学)</strong><br>
   Department of Transdisciplinary Science and Engineering<br>
@@ -24,6 +26,8 @@ redirect_from:
     <a href="#funded-research">Funded research</a>
     <a href="{{ '/people/' | relative_url }}">Research team and students</a>
   </div>
+  </div>
+  <div class="profile-intro__art" aria-hidden="true">{% include river-sketch.html %}<span>Catchments · Rivers · Cities</span></div>
 </div>
 
 ## Research
@@ -31,9 +35,9 @@ redirect_from:
 My research spans mountain flash floods, river floods, and urban inundation, with an emphasis on data-scarce regions and the effects of flood protection under climate change.
 
 <div class="research-overview">
-  <a class="topic--flash-flood" href="{{ '/research/#mountain-flash-floods' | relative_url }}"><strong>Flash floods</strong><span>Catchment networks, AI, and early warning</span></a>
-  <a class="topic--river-flood" href="{{ '/research/#river-floods' | relative_url }}"><strong>River floods</strong><span>Global hydrodynamics and flood protection</span></a>
-  <a class="topic--urban-flood" href="{{ '/research/#urban-floods' | relative_url }}"><strong>Urban floods</strong><span>Rapid inundation modelling and risk assessment</span></a>
+  <a class="topic--flash-flood" href="{{ '/research/#mountain-flash-floods' | relative_url }}"><span class="research-overview__icon" aria-hidden="true">{% include research-icon.html topic="flash-flood" %}</span><strong>Flash floods</strong><span>Catchment networks, AI, and early warning</span></a>
+  <a class="topic--river-flood" href="{{ '/research/#river-floods' | relative_url }}"><span class="research-overview__icon" aria-hidden="true">{% include research-icon.html topic="river-flood" %}</span><strong>River floods</strong><span>Global hydrodynamics and flood protection</span></a>
+  <a class="topic--urban-flood" href="{{ '/research/#urban-floods' | relative_url }}"><span class="research-overview__icon" aria-hidden="true">{% include research-icon.html topic="urban-flood" %}</span><strong>Urban floods</strong><span>Rapid inundation modelling and risk assessment</span></a>
 </div>
 
 ## Funded research

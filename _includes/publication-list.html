@@ -1,4 +1,4 @@
-{% assign featured_year = '2026' %}
+{% assign featured_year = site.time | date: '%Y' %}
 {% assign source = site.data.pubs_curated | concat: site.data.pubs_orcid %}
 {% assign papers = '' | split: '' %}
 {% assign seen = '' | split: '' %}
@@ -11,7 +11,8 @@
   {% endunless %}
 {% endfor %}
 {% assign papers = papers | sort: 'publication_date' | reverse %}
-{% assign groups = 'latest,flash-flood,river-flood,urban-flood,other' | split: ',' %}
+{% assign groups = 'latest,earlier' | split: ',' %}
+{% assign subjects = 'flash-flood,river-flood,urban-flood,other' | split: ',' %}
 
 <div class="publication-library" data-publication-library>
   <header class="library-hero">
@@ -31,9 +32,15 @@
     </div>
   </header>
 
-  <div class="paper-collections">
+  <div class="pond-key">
+    {% for subject in subjects %}
+      <span class="topic--{{ subject }}"><img src="{{ '/images/watershed/fish-' | append: subject | append: '.png' | relative_url }}" alt="">{{ site.data.publication_topics.groups[subject].label | escape }}</span>
+    {% endfor %}
+  </div>
+  <div class="paper-collections" data-art="{{ '/images/watershed/' | relative_url }}">
+    <canvas class="banks" aria-hidden="true"></canvas>
+    <canvas class="cascade" aria-hidden="true"></canvas>
     {% for group in groups %}
-      {% assign collection = site.data.publication_topics.groups[group] %}
       {% assign count = 0 %}
       {% capture beads %}
         {% for paper in papers %}
@@ -41,7 +48,7 @@
           {% assign doi = paper.doi | downcase | strip %}
           {% assign tag = site.data.publication_topics.by_doi[doi] %}
           {% assign topic = paper.topic | default: tag | default: 'other' %}
-          {% assign bucket = topic %}
+          {% assign bucket = 'earlier' %}
           {% if year == featured_year %}{% assign bucket = 'latest' %}{% endif %}
           {% if bucket == group %}
             {% assign count = count | plus: 1 %}
@@ -51,10 +58,10 @@
       {% endcapture %}
       <section class="paper-collection topic--{{ group }}" id="{{ group }}" aria-labelledby="{{ group }}-heading">
         <div class="paper-collection__heading">
-          <h2 id="{{ group }}-heading">{{ collection.label | escape }}</h2>
+          <h2 id="{{ group }}-heading">{% if group == 'latest' %}{{ featured_year }} Publications{% else %}Earlier Publications{% endif %}</h2>
           <span class="paper-collection__count" data-collection-count>{{ count }} {% if count == 1 %}paper{% else %}papers{% endif %}</span>
         </div>
-        <div class="paper-tray"><div class="paper-tray__beads">{{ beads }}</div></div>
+        <div class="paper-tray"><canvas class="water" aria-hidden="true"></canvas><div class="paper-tray__beads">{{ beads }}</div></div>
       </section>
     {% endfor %}
   </div>
@@ -68,4 +75,5 @@
     <div data-publication-detail></div>
   </dialog>
 </div>
+<script src="{{ '/assets/js/ponds.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
 <script src="{{ '/assets/js/publications.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

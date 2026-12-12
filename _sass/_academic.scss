@@ -163,20 +163,6 @@ a:hover { color: #164863; }
     color: #fff; font: italic 17px/1.3 $display; letter-spacing: .025em;
   }
 }
-.river-lights { display: none; }
-@media (prefers-reduced-motion: no-preference) and (min-width: 1150px) {
-  .river-lights {
-    position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none;
-    path { opacity: 0; transform-origin: center; transform-box: fill-box; animation: water-glint 8s ease-in-out infinite; }
-    path:nth-child(2) { animation-delay: -4.2s; }
-    path:nth-child(3) { animation-delay: -1.1s; }
-    path:nth-child(4) { animation-delay: -5s; }
-  }
-}
-@keyframes water-glint {
-  0%, 18%, 100% { opacity: 0; transform: scale(.1); }
-  8% { opacity: .93; transform: scale(.9); }
-}
 .profile-links {
   grid-column: 1 / -1; display: flex; flex-wrap: wrap; margin: 25px 0 0;
   gap: 12px 26px; align-items: center; font-size: 14px; font-weight: 550;
@@ -288,8 +274,8 @@ a:hover { color: #164863; }
   a:hover, a:focus-visible { color: $sea; text-decoration: none; border-color: #6ba499; }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .research-overview__icon img { transition: transform .65s ease; }
-  a:hover .research-overview__icon img, a:focus-visible .research-overview__icon img { transform: scale(1.045); }
+  .research-overview__icon img, .research-overview__icon canvas { transition: transform .65s ease; }
+  a:is(:hover,:focus-visible) .research-overview__icon > * { transform: scale(1.045); }
 }
 @media (max-width: 600px) {
   .research-jump {
@@ -396,4 +382,44 @@ a:hover { color: #164863; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+// Canvas and fallback painting share one crop, including the mobile hero.
+.motion-frame { position: relative; overflow: hidden; display: block; min-width: 0; }
+.motion-frame > canvas { position: absolute; inset: 0; pointer-events: none; width: 100%; height: 100%; }
+.motion-frame > img { transition: none; }
+.motion-frame .library-hero__art { width: 100%; }
+.library-hero .motion-frame { border-radius: 13px; }
+.landscape-header .motion-frame { border-radius: 14px; }
+@media print, (prefers-reduced-motion: reduce) { .motion-frame > canvas { display: none; } }
+
+// The photograph stays visible until the alternate portrait has loaded.
+.sidebar .portrait-toggle {
+  position: relative; display: block; padding: 0; margin: 1px;
+  width: 148px; aspect-ratio: 4 / 5; perspective: 720px;
+  border: 0; background: transparent; border-radius: 10px;
+  &:enabled { cursor: pointer; }
+  &:focus-visible { outline: 3px solid $sea; outline-offset: 4px; }
+  .portrait-faces {
+    position: absolute; inset: 0; display: block;
+    transform-style: preserve-3d; transition: transform .62s ease-in-out;
+  }
+  img {
+    position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+    -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  }
+  .portrait-reverse { transform: rotateY(180deg); box-shadow: none; object-position: center bottom; }
+  &[aria-pressed="true"] .portrait-faces { transform: rotateY(180deg); }
+  i {
+    position: absolute; right: 6px; bottom: 6px; display: grid; place-items: center;
+    width: 25px; height: 25px; font-size: 12px; border-radius: 50%;
+    color: white; background: rgba(19,65,71,.8); transition: background .2s;
+  }
+  &:hover i, &:focus-visible i { background: $sea; }
+  &:disabled i { display: none; }
+  @media (max-width: 1023px) {
+    width: 54px; margin: 0;
+    i { width: 16px; height: 16px; font-size: 9px; bottom: 0; right: -2px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .portrait-faces { transition: none; } }
 }

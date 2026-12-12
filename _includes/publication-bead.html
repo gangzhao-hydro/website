@@ -18,7 +18,7 @@
     aria-label="{{ include.paper.title | escape }} — {{ citation_line | escape }}"
     title="{{ include.paper.title | escape }} — {{ citation_line | escape }}">
     <span class="bead-character" aria-hidden="true">
-      <span class="bead-character__body"></span>
+      <img class="goldfish" src="{{ '/images/watershed/fish-' | append: include.topic | append: '.png' | relative_url }}" alt="">
     </span>
   </a>
   <template>

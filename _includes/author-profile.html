@@ -7,10 +7,20 @@
 <div itemscope itemtype="http://schema.org/Person">
 
   <div class="author__avatar">
-    {% if author.avatar contains "://" %}
-    	<img src="{{ author.avatar }}" alt="{{ author.name }}">
+    {% assign portrait = author.avatar %}
+    {% unless portrait contains "://" %}
+      {% assign portrait = portrait | prepend: "/images/" | relative_url %}
+    {% endunless %}
+    {% if author.illustration %}
+      <button type="button" class="portrait-toggle" disabled aria-pressed="false" aria-label="Illustrated portrait of {{ author.name | escape }}" title="Flip portrait">
+        <span class="portrait-faces">
+          <img src="{{ portrait }}" alt="{{ author.name | escape }}" itemprop="image">
+          <img class="portrait-reverse" src="{{ author.illustration | prepend: '/images/' | relative_url }}" alt="" decoding="async" fetchpriority="low">
+        </span>
+        <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+      </button>
     {% else %}
-    	<img src="{{ author.avatar | prepend: "/images/" | prepend: base_path }}?v=20260430b" class="author__avatar" alt="{{ author.name }}">
+      <img src="{{ portrait }}" alt="{{ author.name | escape }}">
     {% endif %}
   </div>
 

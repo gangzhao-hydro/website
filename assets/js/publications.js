@@ -18,6 +18,7 @@
   var lastOpened = null;
   var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   var arenas = [];
+  var garden = library.querySelector(".paper-collections");
   var collections = Array.from(library.querySelectorAll(".paper-collection")).map(function (section) {
     var pieces = Array.from(section.querySelectorAll(".paper-piece")).map(function (piece) {
       var bead = piece.querySelector(".paper-bead");
@@ -93,6 +94,48 @@
     layoutArenas();
   }
 
+  // Bend the fan tail at the caudal peduncle. Precompute one cycle per colour,
+  // so swimming costs only a single draw per fish and the face stays rigid.
+  var cycles = new Map();
+  function prepareFish(piece) {
+    if (piece.fish) return piece.fish;
+    var image = piece.element.querySelector("img.goldfish");
+    var canvas = document.createElement("canvas");
+    canvas.width = 176; canvas.height = 144; canvas.className = "goldfish";
+    var ctx = canvas.getContext("2d");
+    var fish = { ctx: ctx, frame: -1, cycle: null };
+    piece.fish = fish;
+    function ready() {
+      if (!image.naturalWidth) return;
+      var cycle = cycles.get(image.src);
+      if (!cycle) {
+        cycle = [];
+        for (var i=0; i<24; i++) {
+          var tile = document.createElement("canvas");
+          tile.width = 176; tile.height = 144;
+          var pen = tile.getContext("2d");
+          var phase = i * 2 * Math.PI / 24;
+          // The head and gills occupy the fixed front half. At the flexible
+          // tail, phase lag and foreshortening follow a travelling fin wave.
+          for (var x=0; x<160; x++) {
+            var f = Math.max(0, 1-x/116);
+            var bend = Math.sin(phase-2.35*f)*f*f;
+            var half = 64*(1-.27*Math.abs(bend));
+            pen.drawImage(image,x*image.naturalWidth/160,0,image.naturalWidth/160,image.naturalHeight,
+              x+8,72-half+25*bend,1,2*half);
+          }
+          cycle.push(tile);
+        }
+        cycles.set(image.src,cycle);
+      }
+      fish.cycle=cycle;
+      ctx.drawImage(cycle[0],0,0);
+      image.replaceWith(canvas);
+    }
+    if (image.complete) ready(); else image.addEventListener("load",ready,{once:true});
+    return fish;
+  }
+
   // Each tray is its own little world. Positions use pixels; speeds use pixels/second.
   function layoutArenas() {
     arenas = collections.filter(function (collection) { return !collection.section.hidden; }).map(function (collection) {
@@ -102,34 +145,48 @@
       var pieces = collection.pieces.filter(function (piece) { return !piece.element.hidden; });
       var size = pieces.length ? pieces[0].element.offsetWidth : 48;
       var width = floor.clientWidth;
-      var columns = Math.max(1, Math.floor(width / (size + 24)));
-      var rows = Math.ceil(pieces.length / columns);
-      var height = Math.max(164, rows * (size + 24));
+      if (!width) width = size;
+      var height = Math.max(collection.section.id === "latest" ? 206 : 380,
+        Math.ceil(pieces.length * size * size * 1.92 / Math.max(width, size)));
+      if (pieces.length < 5) height = 168;
       floor.style.height = height + "px";
-      var arena = { width: width, height: height, particles: [], fruits: [] };
+      var arena = { floor: floor, width: width, height: height, particles: [], fruits: [] };
       pieces.forEach(function (piece, index) {
-        var row = Math.floor(index / columns);
-        var count = Math.min(columns, pieces.length - row * columns);
+        // Best-candidate sampling breaks up straight rows while keeping links apart.
+        var best = -1, x, y;
+        for (var n=0; n<72; n++) {
+          var u=3+Math.random()*Math.max(0,width-size-6);
+          var v=3+Math.random()*Math.max(0,height-size-6);
+          var space=Math.min(u,width-size-u,v,height-size-v)*.4+size;
+          for (var other of arena.particles) space=Math.min(space,Math.hypot(u-other.x,v-other.y));
+          if(space>best) { x=u; y=v; best=space; }
+          if(best>size*1.1) break;
+        }
         var particle = {
           element: piece.element,
           bead: piece.element.querySelector(".paper-bead"),
           size: size,
-          x: (index % columns + .5) * width / count - size / 2,
-          y: (row + .5) * height / rows - size / 2,
-          angle: Math.random() * Math.PI * 2,
-          target: Math.random() * Math.PI * 2,
-          speed: 10 + Math.random() * 6,
-          turnIn: 2 + Math.random() * 5,
+          fish: prepareFish(piece),
+          phase: Math.random()*24,
+          finSpeed: 13+Math.random()*8,
+          x: x, y: y, angle: Math.random()*Math.PI*2,
+          speed: 13+Math.random()*9,
+          turnIn: 1+Math.random()*3,
           growth: 1,
           targetGrowth: 1,
           hunger: 0,
           resetIn: 0,
           fedFor: 0
         };
+        particle.bearing=particle.target=particle.angle;
+        particle.velocity=particle.speed*.65;
+        particle.pulse=particle.phase;
+        particle.yaw=0;
+        particle.depth=Math.random()*6.28;
         arena.particles.push(particle);
         paint(particle);
       });
-      for (var i = 0; i < Math.min(3, Math.ceil(pieces.length / 4)); i += 1) {
+      for (var i = 0; i < Math.min(6, Math.ceil(pieces.length / 5)); i += 1) {
         var fruitElement = document.createElement("span");
         fruitElement.className = "tray-fruit";
         fruitElement.setAttribute("aria-hidden", "true");
@@ -159,6 +216,7 @@
     fruit.x = point.x;
     fruit.y = point.y;
     fruit.active = true;
+    fruit.reassign = 0;
     fruit.hideIn = 0;
     fruit.hunter = null;
     fruit.element.textContent = ["🍓", "🍒", "🍊", "🍇", "🍎"][Math.floor(Math.random() * 5)];
@@ -180,12 +238,16 @@
         if (fruit.timer <= 0) spawnFruit(fruit, arena);
       }
       if (!fruit.active) return;
-      if (!fruit.hunter || fruit.hunter.still || fruit.hunter.food || fruit.hunter.resetIn > 0) {
+      fruit.reassign -= dt;
+      if (fruit.reassign <= 0 || !fruit.hunter || fruit.hunter.still || fruit.hunter.food || fruit.hunter.resetIn > 0) {
+        fruit.reassign = 5;
         var nearest = Infinity;
         fruit.hunter = null;
         arena.particles.forEach(function (particle) {
           if (particle.still || particle.food || particle.resetIn > 0) return;
-          var distance = Math.hypot(fruit.x - particle.x - particle.size / 2, fruit.y - particle.y - particle.size / 2);
+          var dx = fruit.x - particle.x - particle.size / 2;
+          var dy = fruit.y - particle.y - particle.size / 2;
+          var distance = Math.hypot(dx,dy) - 15*Math.cos(particle.angle-Math.atan2(dy,dx));
           if (distance < nearest) { nearest = distance; fruit.hunter = particle; }
         });
       }
@@ -195,14 +257,24 @@
 
   function paint(particle) {
     particle.element.style.transform = "translate3d(" + particle.x.toFixed(2) + "px," + particle.y.toFixed(2) + "px,0)";
-    particle.element.style.setProperty("--bead-facing", Math.cos(particle.angle) < 0 ? "-1" : "1");
-    particle.element.style.setProperty("--bead-growth", particle.growth.toFixed(3));
+    var shimmer=Math.sin(particle.phase*Math.PI/12)*.047;
+    var heading=particle.bearing+shimmer;
+    particle.element.style.setProperty("--heading",heading.toFixed(3)+"rad");
+    particle.element.style.setProperty("--depth",(24+13*Math.sin(particle.depth)).toFixed(1)+"%");
+    var fish=particle.fish;
+    var frame=Math.floor(particle.phase)%24;
+    if (fish && fish.cycle && fish.frame!==frame) {
+      fish.ctx.clearRect(0,0,176,144);
+      fish.ctx.drawImage(fish.cycle[frame],0,0);
+      fish.frame=frame;
+    }
+    particle.element.style.setProperty("--bead-growth", (particle.growth*(.965+.035*Math.sin(particle.depth))).toFixed(3));
     particle.element.classList.toggle("is-fed", particle.fedFor > 0);
     particle.element.classList.toggle("is-full", particle.resetIn > 0);
   }
 
   function bodyRadius(particle) {
-    return particle.size * .42 * particle.growth;
+    return particle.size * .5 * particle.growth;
   }
 
   function updateGrowth(particle, dt) {
@@ -233,16 +305,50 @@
     var inset = Math.max(0, bodyRadius(particle) - particle.size / 2) + 3;
     var maxX = Math.max(inset, arena.width - particle.size - inset);
     var maxY = Math.max(inset, arena.height - particle.size - inset);
-    if ((particle.x <= inset && Math.cos(particle.angle) < 0) || (particle.x >= maxX && Math.cos(particle.angle) > 0)) {
-      particle.angle = Math.PI - particle.angle;
-      particle.target = particle.angle;
-    }
-    if ((particle.y <= inset && Math.sin(particle.angle) < 0) || (particle.y >= maxY && Math.sin(particle.angle) > 0)) {
-      particle.angle = -particle.angle;
-      particle.target = particle.angle;
-    }
     particle.x = Math.max(inset, Math.min(maxX, particle.x));
     particle.y = Math.max(inset, Math.min(maxY, particle.y));
+  }
+
+  function steer(p,arena,dt) {
+    var r=p.size/2, food=p.food;
+    p.turnIn-=dt;
+    if (p.turnIn<=0) {
+      p.target=p.angle+(Math.random()-.5)*2.85;
+      p.turnIn=1.6+Math.random()*4.2;
+    }
+    var dx=Math.cos(p.target), dy=Math.sin(p.target);
+    if (food) {
+      dx=food.x-p.x-r; dy=food.y-p.y-r;
+    } else {
+      // Steer before reaching shore. Nearby swimmers yield gently to one another.
+      var margin=r*1.75;
+      dx+=2.2*(Math.max(0,1-p.x/margin)-Math.max(0,1-(arena.width-2*r-p.x)/margin));
+      dy+=2.2*(Math.max(0,1-p.y/margin)-Math.max(0,1-(arena.height-2*r-p.y)/margin));
+      for(var q of arena.particles) {
+        if(q===p)continue;
+        var sx=p.x-q.x,sy=p.y-q.y,d2=sx*sx+sy*sy;
+        if(d2>p.size*p.size*2.25)continue;
+        var d=Math.max(1,Math.sqrt(d2)), force=2.6*Math.max(0,1-d/(1.5*p.size))/d;
+        dx+=sx*force;dy+=sy*force;
+      }
+    }
+    var turn=Math.atan2(dy,dx)-p.angle;
+    turn=Math.atan2(Math.sin(turn),Math.cos(turn));
+    var rate=food?2.38:1.14;
+    p.yaw+=(Math.max(-rate,Math.min(rate,turn*(food?4:2)))-p.yaw)*(1-Math.exp(-dt*5));
+    p.angle+=p.yaw*dt;
+    p.pulse+=dt*(.92+.038*p.finSpeed);
+    p.depth+=dt*.55;
+    // A few tail beats, then a slow glide. Slow down for tight turns.
+    var stroke=Math.pow(.5+.5*Math.sin(p.pulse),2);
+    var cruise=food?1.5:.26+stroke*1.08;
+    var desired=p.speed*cruise*Math.max(.13,Math.cos(turn*.79));
+    p.velocity+=(desired-p.velocity)*(1-Math.exp(-dt*2.8));
+    p.phase+=dt*p.finSpeed*(.53+.7*stroke+.31*Math.abs(p.yaw)+(food ? .34 : 0));
+    p.bearing=p.angle-p.yaw*.14;
+    p.x+=Math.cos(p.angle)*p.velocity*dt;
+    p.y+=Math.sin(p.angle)*p.velocity*dt;
+    contain(p,arena);
   }
 
   var previousTime = 0;
@@ -250,24 +356,17 @@
     var dt = Math.min((time - previousTime) / 1000, .04);
     previousTime = time;
     if (!document.hidden && !reducedMotion.matches && !dialog.open && !library.classList.contains("motion-paused")) {
+      if(garden.drawWater)garden.drawWater(time);
       arenas.forEach(function (arena) {
+        if (arena.floor) {
+          var bounds=arena.floor.getBoundingClientRect();
+          if(bounds.bottom<0 || bounds.top>window.innerHeight) return;
+        }
         findFruit(arena, dt);
         arena.particles.forEach(function (particle) {
           if (particle.still) return;
           updateGrowth(particle, dt);
-          particle.turnIn -= dt;
-          if (particle.food) {
-            particle.target = Math.atan2(particle.food.y - particle.y - particle.size / 2, particle.food.x - particle.x - particle.size / 2);
-          } else if (particle.turnIn <= 0) {
-            particle.target = particle.angle + (Math.random() - .5) * Math.PI * 1.5;
-            particle.turnIn = 3 + Math.random() * 5;
-          }
-          var difference = Math.atan2(Math.sin(particle.target - particle.angle), Math.cos(particle.target - particle.angle));
-          var turnSpeed = particle.food ? 1.3 : .65;
-          particle.angle += Math.max(-dt * turnSpeed, Math.min(dt * turnSpeed, difference));
-          particle.x += Math.cos(particle.angle) * particle.speed * dt;
-          particle.y += Math.sin(particle.angle) * particle.speed * dt;
-          contain(particle, arena);
+          steer(particle,arena,dt);
         });
         // Keep the click targets apart; a hovered or focused paper never gets nudged.
         arena.particles.forEach(function (a, i) {
@@ -275,7 +374,7 @@
             var dx = b.x - a.x;
             var dy = b.y - a.y;
             var distance = Math.hypot(dx, dy);
-            var separation = Math.max(a.size / 2, bodyRadius(a)) + Math.max(b.size / 2, bodyRadius(b)) + 3;
+            var separation = Math.max(a.size*.88, (bodyRadius(a)+bodyRadius(b))*.9);
             if (distance >= separation || (a.still && b.still)) return;
             var nx = distance ? dx / distance : 1;
             var ny = distance ? dy / distance : 0;
@@ -283,15 +382,11 @@
             if (!a.still) {
               a.x -= nx * overlap * (b.still ? 1 : .5);
               a.y -= ny * overlap * (b.still ? 1 : .5);
-              a.target = Math.atan2(-ny, -nx);
-              a.angle = a.target;
               contain(a, arena);
             }
             if (!b.still) {
               b.x += nx * overlap * (a.still ? 1 : .5);
               b.y += ny * overlap * (a.still ? 1 : .5);
-              b.target = Math.atan2(ny, nx);
-              b.angle = b.target;
               contain(b, arena);
             }
           });
@@ -299,7 +394,11 @@
         arena.fruits.forEach(function (fruit) {
           if (!fruit.active) return;
           var eater = arena.particles.find(function (particle) {
-            return !particle.still && particle.resetIn === 0 && Math.hypot(fruit.x - particle.x - particle.size / 2, fruit.y - particle.y - particle.size / 2) < bodyRadius(particle) + 2;
+            if (particle.still || particle.resetIn > 0) return false;
+            var radius=bodyRadius(particle)*.91;
+            var mouthX=particle.x+particle.size/2+Math.cos(particle.bearing)*radius;
+            var mouthY=particle.y+particle.size/2+Math.sin(particle.bearing)*radius;
+            return Math.hypot(fruit.x-mouthX,fruit.y-mouthY)<14;
           });
           if (eater) {
             feed(eater);
@@ -346,6 +445,8 @@
   motionToggle.addEventListener("click", function () {
     var paused = library.classList.toggle("motion-paused");
     motionToggle.setAttribute("aria-pressed", String(paused));
+    motionToggle.textContent = paused ? "Resume animation" : "Pause animation";
+    document.dispatchEvent(new Event("pond-motion"));
   });
   input.addEventListener("input", filter);
   filter();

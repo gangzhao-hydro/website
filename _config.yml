@@ -21,7 +21,8 @@ repository               : "gangzhao-hydro/website"
 #               Additional customization can be done by editing /_includes/author-profile.html
 author:
   # Biographic information
-  avatar           : "profile.jpg"
+  avatar           : "gang-zhao-formal.jpg"
+  illustration     : "watershed/gang-zhao-illustrated.png"
   name             : "Gang Zhao"
   pronouns         : # example: "she/her"  
   bio              : "Assistant Professor"

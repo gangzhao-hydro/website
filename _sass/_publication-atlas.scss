@@ -202,16 +202,29 @@
   .paper-piece:has(.paper-bead:hover), .paper-piece:has(.paper-bead:focus-visible) { z-index: 2; }
 }
 .paper-bead:focus-visible { outline: 2px solid #124d71; outline-offset: -2px; }
-.tray-fruit {
-  position: absolute; pointer-events: none; user-select: none;
-  width: 24px; height: 24px; line-height: 24px;
-  text-align: center; font-size: 19px;
+.fish-food {
+  position: absolute; z-index: 1; pointer-events: none; user-select: none;
+  width: 28px; height: 28px;
   transform: translate(-50%, -50%) scale(1);
-  opacity: 1;
-  filter: drop-shadow(0 2px 1px rgba(29, 69, 65, .18));
-  transition: transform .22s ease-out, opacity .22s ease-out;
-  &.is-eaten { transform: translate(-50%, -50%) scale(.15); opacity: 0; }
+  transition: transform .2s ease-in, opacity .2s ease-in;
+  i {
+    position: absolute; border-radius: 50%; transform: translate(-50%, -50%);
+    background: radial-gradient(circle at 33% 26%, #fff1af, #e69a37 35%, #984420 78%);
+    box-shadow: 0 0 0 .65px #6c321ace, 1px 2px 2px #083c4699, -1px -1px 1px #fffbdb;
+    &:nth-child(even) { background: radial-gradient(circle at 35% 28%, #ffde91, #c66628 42%, #733119 84%); }
+  }
+  &::before, &::after {
+    content: ""; position: absolute; inset: 2px -1px; border-radius: 50%;
+    border: 1px solid #eafff3ac; box-shadow: 0 1px 2px #10606666;
+  }
+  &::after { animation: pellet-splash 1.25s ease-out forwards; }
+  &.is-eaten { transform: translate(-50%, -50%) scale(.06); opacity: 0; }
 }
+@keyframes pellet-splash {
+  from { transform: scale(.5); opacity: 1; }
+  to { transform: scale(1.85); opacity: 0; }
+}
+.motion-paused .fish-food::after { animation-play-state: paused; }
 @media (max-width: 670px) {
   .pond-key { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
   .pond-key span { font-size: 12px; gap: 4px; }
@@ -228,8 +241,7 @@
   .topic--earlier .paper-collection__count { padding: 0; border: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .library-hero__actions .library-motion-toggle { display: none; }
-  .tray-fruit { transition: none; }
+  .fish-food::after { display: none; }
 }
 
 .paper-peek {

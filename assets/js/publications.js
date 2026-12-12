@@ -141,7 +141,7 @@
     arenas = collections.filter(function (collection) { return !collection.section.hidden; }).map(function (collection) {
       var floor = collection.section.querySelector(".paper-tray__beads");
       floor.classList.add("is-roaming");
-      floor.querySelectorAll(".tray-fruit").forEach(function (fruit) { fruit.remove(); });
+      floor.querySelectorAll(".fish-food").forEach(function (portion) { portion.remove(); });
       var pieces = collection.pieces.filter(function (piece) { return !piece.element.hidden; });
       var size = pieces.length ? pieces[0].element.offsetWidth : 48;
       var width = floor.clientWidth;
@@ -150,7 +150,8 @@
         Math.ceil(pieces.length * size * size * 1.92 / Math.max(width, size)));
       if (pieces.length < 5) height = 168;
       floor.style.height = height + "px";
-      var arena = { floor: floor, width: width, height: height, particles: [], fruits: [] };
+      var arena = { floor: floor, width: width, height: height, particles: [], portions: [],
+        minimum: Math.min(pieces.length, pieces.length > 20 ? 3 : pieces.length > 5 ? 2 : 1) };
       pieces.forEach(function (piece, index) {
         // Best-candidate sampling breaks up straight rows while keeping links apart.
         var best = -1, x, y;
@@ -187,71 +188,97 @@
         paint(particle);
       });
       for (var i = 0; i < Math.min(6, Math.ceil(pieces.length / 5)); i += 1) {
-        var fruitElement = document.createElement("span");
-        fruitElement.className = "tray-fruit";
-        fruitElement.setAttribute("aria-hidden", "true");
-        fruitElement.hidden = true;
-        floor.appendChild(fruitElement);
-        arena.fruits.push({ element: fruitElement, active: false, timer: i * 2 + Math.random() * 2, hunter: null });
+        var portionElement = document.createElement("span");
+        portionElement.className = "fish-food";
+        portionElement.setAttribute("aria-hidden", "true");
+        portionElement.hidden = true;
+        floor.appendChild(portionElement);
+        var portion = { element: portionElement, active: false, timer: 1 + Math.random() * 3, hunter: null };
+        arena.portions.push(portion);
+        if (i < arena.minimum) spawnFood(portion, arena);
       }
       return arena;
     });
   }
 
-  function spawnFruit(fruit, arena) {
-    // Leave space around a new fruit so it can be seen before someone eats it.
-    var margin = Math.min(32, arena.width / 2);
-    var point = null;
-    for (var attempt = 0; attempt < 24; attempt += 1) {
-      var x = margin + Math.random() * Math.max(0, arena.width - margin * 2);
-      var y = 30 + Math.random() * Math.max(0, arena.height - 60);
-      var clear = arena.particles.every(function (particle) {
-        return Math.hypot(x - particle.x - particle.size / 2, y - particle.y - particle.size / 2) > bodyRadius(particle) + 22;
-      }) && arena.fruits.every(function (other) {
-        return !other.active || Math.hypot(x - other.x, y - other.y) > 55;
-      });
-      if (clear) { point = { x: x, y: y }; break; }
+  function spawnFood(portion, arena) {
+    // Pick a roomy spot even in a crowded portrait layout. Each portion
+    // is a small mouthful, with a few individually scattered pellets.
+    var margin = Math.min(23, arena.width / 2);
+    var best = -Infinity;
+    for (var attempt = 0; attempt < 48; attempt++) {
+      var x = margin + Math.random() * (arena.width - margin * 2);
+      var y = 24 + Math.random() * (arena.height - 48);
+      var gap = Infinity;
+      for (var other of arena.portions) {
+        if (other.active || other.hideIn > 0) {
+          gap = Math.min(gap, Math.hypot(x - other.x, y - other.y) - 35);
+        }
+      }
+      for (var fish of arena.particles) {
+        var distance = Math.hypot(x - fish.x - fish.size / 2, y - fish.y - fish.size / 2);
+        gap = Math.min(gap, distance - bodyRadius(fish));
+      }
+      if (gap > best) {
+        best = gap;
+        portion.x = x;
+        portion.y = y;
+      }
+      if (best > 48) break;
     }
-    if (!point) { fruit.timer = 1; return; }
-    fruit.x = point.x;
-    fruit.y = point.y;
-    fruit.active = true;
-    fruit.reassign = 0;
-    fruit.hideIn = 0;
-    fruit.hunter = null;
-    fruit.element.textContent = ["🍓", "🍒", "🍊", "🍇", "🍎"][Math.floor(Math.random() * 5)];
-    fruit.element.style.left = fruit.x + "px";
-    fruit.element.style.top = fruit.y + "px";
-    fruit.element.classList.remove("is-eaten");
-    fruit.element.hidden = false;
+    portion.active = true;
+    portion.reassign = 0;
+    portion.settle = .8 + Math.random() * .7;
+    portion.hideIn = 0;
+    portion.hunter = null;
+    var el = portion.element;
+    el.replaceChildren();
+    var count = 4 + Math.floor(Math.random() * 2);
+    var phase = Math.random() * 2 * Math.PI;
+    for (var i = 0; i < count; i++) {
+      var pellet = document.createElement("i");
+      var theta = phase + i * 2 * Math.PI / count;
+      var r = 6 + Math.random() * 4;
+      var size = 5.5 + Math.random() * 2.5;
+      pellet.style.width = pellet.style.height = size + "px";
+      pellet.style.left = (14 + r * Math.cos(theta)) + "px";
+      pellet.style.top = (14 + r * Math.sin(theta)) + "px";
+      el.appendChild(pellet);
+    }
+    el.style.left = portion.x + "px";
+    el.style.top = portion.y + "px";
+    el.classList.remove("is-eaten");
+    el.hidden = false;
   }
 
-  function findFruit(arena, dt) {
+  function findFood(arena, dt) {
     arena.particles.forEach(function (particle) { particle.food = null; particle.still = pinned(particle); });
-    arena.fruits.forEach(function (fruit) {
-      if (!fruit.active) {
-        if (fruit.hideIn > 0) {
-          fruit.hideIn = Math.max(0, fruit.hideIn - dt);
-          if (fruit.hideIn === 0) fruit.element.hidden = true;
+    arena.portions.forEach(function (portion) {
+      if (!portion.active) {
+        if (portion.hideIn > 0) {
+          portion.hideIn = Math.max(0, portion.hideIn - dt);
+          if (portion.hideIn === 0) portion.element.hidden = true;
         }
-        fruit.timer -= dt;
-        if (fruit.timer <= 0) spawnFruit(fruit, arena);
+        portion.timer -= dt;
+        if (portion.timer <= 0) spawnFood(portion, arena);
       }
-      if (!fruit.active) return;
-      fruit.reassign -= dt;
-      if (fruit.reassign <= 0 || !fruit.hunter || fruit.hunter.still || fruit.hunter.food || fruit.hunter.resetIn > 0) {
-        fruit.reassign = 5;
+      if (!portion.active) return;
+      portion.settle = Math.max(0, portion.settle - dt);
+      if (portion.settle > 0) return;
+      portion.reassign -= dt;
+      if (portion.reassign <= 0 || !portion.hunter || portion.hunter.still || portion.hunter.food || portion.hunter.resetIn > 0) {
+        portion.reassign = 5;
         var nearest = Infinity;
-        fruit.hunter = null;
+        portion.hunter = null;
         arena.particles.forEach(function (particle) {
           if (particle.still || particle.food || particle.resetIn > 0) return;
-          var dx = fruit.x - particle.x - particle.size / 2;
-          var dy = fruit.y - particle.y - particle.size / 2;
+          var dx = portion.x - particle.x - particle.size / 2;
+          var dy = portion.y - particle.y - particle.size / 2;
           var distance = Math.hypot(dx,dy) - 15*Math.cos(particle.angle-Math.atan2(dy,dx));
-          if (distance < nearest) { nearest = distance; fruit.hunter = particle; }
+          if (distance < nearest) { nearest = distance; portion.hunter = particle; }
         });
       }
-      if (fruit.hunter) fruit.hunter.food = fruit;
+      if (portion.hunter) portion.hunter.food = portion;
     });
   }
 
@@ -355,14 +382,14 @@
   function wander(time) {
     var dt = Math.min((time - previousTime) / 1000, .04);
     previousTime = time;
-    if (!document.hidden && !reducedMotion.matches && !dialog.open && !library.classList.contains("motion-paused")) {
+    if (!document.hidden && !dialog.open && !library.classList.contains("motion-paused")) {
       if(garden.drawWater)garden.drawWater(time);
       arenas.forEach(function (arena) {
         if (arena.floor) {
           var bounds=arena.floor.getBoundingClientRect();
           if(bounds.bottom<0 || bounds.top>window.innerHeight) return;
         }
-        findFruit(arena, dt);
+        findFood(arena, dt);
         arena.particles.forEach(function (particle) {
           if (particle.still) return;
           updateGrowth(particle, dt);
@@ -391,24 +418,32 @@
             }
           });
         });
-        arena.fruits.forEach(function (fruit) {
-          if (!fruit.active) return;
+        var visible = 0;
+        arena.portions.forEach(function (portion) {
+          if (!portion.active) return;
+          visible++;
           var eater = arena.particles.find(function (particle) {
             if (particle.still || particle.resetIn > 0) return false;
             var radius=bodyRadius(particle)*.91;
             var mouthX=particle.x+particle.size/2+Math.cos(particle.bearing)*radius;
             var mouthY=particle.y+particle.size/2+Math.sin(particle.bearing)*radius;
-            return Math.hypot(fruit.x-mouthX,fruit.y-mouthY)<14;
+            return Math.hypot(portion.x-mouthX,portion.y-mouthY)<14;
           });
           if (eater) {
             feed(eater);
-            fruit.active = false;
-            fruit.hunter = null;
-            fruit.timer = 4 + Math.random() * 5;
-            fruit.hideIn = .24;
-            fruit.element.classList.add("is-eaten");
+            portion.active = false;
+            visible--;
+            portion.hunter = null;
+            portion.timer = 2.2 + Math.random() * 3;
+            portion.hideIn = .24;
+            portion.element.classList.add("is-eaten");
           }
         });
+        // Refill from a different spot, allowing the last bite to fade first.
+        if (visible < arena.minimum) {
+          var next = arena.portions.find(function (item) { return !item.active && !item.hideIn; });
+          if (next) spawnFood(next, arena);
+        }
         arena.particles.forEach(paint);
       });
     }
@@ -441,12 +476,19 @@
   window.addEventListener("resize", function () { hidePeek(); });
 
   tools.hidden = false;
-  motionToggle.hidden = false;
-  motionToggle.addEventListener("click", function () {
-    var paused = library.classList.toggle("motion-paused");
+  function setPaused(paused) {
+    library.classList.toggle("motion-paused", paused);
     motionToggle.setAttribute("aria-pressed", String(paused));
     motionToggle.textContent = paused ? "Resume animation" : "Pause animation";
     document.dispatchEvent(new Event("pond-motion"));
+  }
+  motionToggle.hidden = false;
+  setPaused(reducedMotion.matches);
+  motionToggle.addEventListener("click", function () {
+    setPaused(!library.classList.contains("motion-paused"));
+  });
+  if (reducedMotion.addEventListener) reducedMotion.addEventListener("change", function (event) {
+    setPaused(event.matches);
   });
   input.addEventListener("input", filter);
   filter();

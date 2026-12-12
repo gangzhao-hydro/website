@@ -6,7 +6,6 @@
   const root = garden.dataset.art;
   const banks = garden.querySelector('.banks');
   const cascade = garden.querySelector('.cascade');
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const stones = new Image();
   const ledge = new Image();
   const ratio = () => Math.min(devicePixelRatio || 1, 1.6);
@@ -242,7 +241,7 @@
   stones.onload=arrange;stones.src=root+'bank.png';
   // Share the fish clock so that Pause freezes both levels and the spillway.
   garden.drawWater=now=>{
-    if(motion.matches || now-last<40)return;
+    if(now-last<40)return;
     time+=Math.min(.08,(now-last)/1000);last=now;
     water.forEach(item=>item.draw(time));
     if(fall){

@@ -71,5 +71,5 @@ layout_style: research-page
   <p class="section-kicker">Connecting the three directions</p>
   <h2>Models, observations &amp; understanding</h2>
   <p>Across these directions, I combine physics-based hydrological and hydrodynamic models, deep learning, and satellite and field observations to study flood processes and support hazard mapping, early warning, and risk assessment.</p>
-  <a class="site-pill" href="{{ '/publications/' | relative_url }}">Explore the publications <span aria-hidden="true">→</span></a>
+  <a class="site-pill" href="{{ '/publications/' | relative_url }}?v={{ site.time | date: '%s' }}">Explore the publications <span aria-hidden="true">→</span></a>
 </div>

@@ -58,7 +58,7 @@ I am the **Principal Investigator** of [JSPS KAKENHI project 24K17353](https://k
   <li><a href="https://doi.org/10.1029/2024WR039790">Developing a Levee Module for Global Flood Modeling With a Reach-Level Parameterization Approach</a><span>Water Resources Research · 2025</span></li>
 </ul>
 
-<a class="site-pill site-pill--dark" href="{{ '/publications/' | relative_url }}">Explore publications <span aria-hidden="true">→</span></a>
+<a class="site-pill site-pill--dark" href="{{ '/publications/' | relative_url }}?v={{ site.time | date: '%s' }}">Explore publications <span aria-hidden="true">→</span></a>
 
 ## Background
 

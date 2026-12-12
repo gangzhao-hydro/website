@@ -6,15 +6,16 @@ seo_title: "Gang Zhao - Flood Hydrology and Flood Risk Research"
 description: "Gang Zhao is an Assistant Professor at Institute of Science Tokyo working on flood hydrology, hydrodynamic modelling and flood risk."
 author_profile: true
 layout_style: home-page
+custom_title: true
 redirect_from:
   - /about/
   - /about.html
 ---
 
-<p class="profile-kicker">Flood hydrology &amp; risk</p>
-
 <div class="profile-intro">
   <div class="profile-intro__content">
+  <h1 class="page__title">{{ page.title }}</h1>
+  <p class="profile-kicker">Flood hydrology &amp; risk</p>
   <p class="profile-role">Assistant Professor</p>
   <p><strong>Institute of Science Tokyo (東京科学大学)</strong><br>
   Department of Transdisciplinary Science and Engineering<br>
@@ -27,7 +28,7 @@ redirect_from:
     <a href="{{ '/people/' | relative_url }}">Research team and students</a>
   </div>
   </div>
-  <div class="profile-intro__art" aria-hidden="true">{% include river-sketch.html %}<span>Catchments · Rivers · Cities</span></div>
+  <div class="profile-intro__art" aria-hidden="true"><img src="{{ '/images/river-valley.jpg' | relative_url }}" width="1150" height="920" alt="" fetchpriority="high"><span>Catchments · Rivers · Cities</span></div>
 </div>
 
 ## Research

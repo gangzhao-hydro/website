@@ -86,11 +86,11 @@
   align-items: end;
   gap: 1.5rem;
   padding: clamp(1.15rem, 3vw, 2rem) clamp(1.25rem, 4vw, 3rem);
-  border: 1px solid #d4e3f2;
-  border-radius: 28px;
+  border: 1px solid #ccdfda;
+  border-radius: 16px;
   background: radial-gradient(ellipse at 93% 10%, #bfe5df, transparent 72%), linear-gradient(116deg, #e7f3fd, #d7eaff);
 
-  h1 { margin: 0 0 .5rem; color: $academic-ink; font-size: clamp(2.25rem, 5vw, 4.35rem); line-height: 1; letter-spacing: -.065em; }
+  h1 { font-family: $display; font-weight: 500; margin: 0 0 .5rem; color: $academic-ink; font-size: clamp(2.25rem, 5vw, 4.35rem); line-height: 1; letter-spacing: -.045em; }
   p { margin: 0 0 1rem; color: #354c67; font-size: .98rem; }
 }
 

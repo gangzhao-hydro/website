@@ -6,7 +6,7 @@
       <nav id="site-nav" class="greedy-nav">
         <button aria-label="Toggle navigation"><div class="navicon"></div></button>
         <ul class="visible-links">
-          <li class="masthead__menu-item masthead__menu-item--lg"><a href="{{ base_path }}/">{{ site.title }}</a></li>
+          <li class="masthead__menu-item masthead__menu-item--lg"><a href="{{ base_path }}/"><svg class="river-mark" width="38" height="36" viewBox="0 0 38 36" aria-hidden="true" fill="none"><circle cx="27" cy="8" r="5" fill="#e89052"/><path d="M2 20 13 5l9 12 4-5 10 10" stroke="#125466" stroke-width="3" stroke-linejoin="round"/><path d="M2 24c11-10 21 8 34 0M2 30c11-10 21 8 34 0" stroke="#12857a" stroke-width="3" stroke-linecap="round"/></svg>{{ site.title }}</a></li>
           {% for link in site.data.navigation.main %}
             {% if link.url contains 'http' %}
               {% assign domain = '' %}

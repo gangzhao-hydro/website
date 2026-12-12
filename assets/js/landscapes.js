@@ -99,6 +99,67 @@
     });
   }
 
+  // Only the canvas backdrop changes. Leave the original painting in place
+  // for visitors who prefer reduced motion or have scripting disabled.
+  function clearSky(c,img) {
+    for (const [x,y,r,sx,sy] of [[966,70,18,928,70],[1017,99,15,1078,99],[1054,88,14,1054,58]]) {
+      c.save();
+      c.beginPath(); c.ellipse(x,y,r,r,0,0,tau); c.clip();
+      c.drawImage(img,sx-r,sy-r,2*r,2*r,x-r,y-r,2*r,2*r);
+      c.restore();
+    }
+  }
+
+  // Long, tapered wings alternate between gliding and short bursts of flapping.
+  function swallows(c,t) {
+    const u=wrap(.706+t/27);
+    const birds=[[0,0,1],[50,27,.82],[88,16,.78]];
+    birds.forEach(([dx,dy,size],i)=>{
+      const x=430+u*760+dx+Math.sin(.61*t+i)*3;
+      const y=74+dy+Math.sin(u*tau*1.7+i*.13)*6-16*Math.sin(Math.PI*u)+3*Math.sin(.97*t+i);
+      if(x>1175)return;
+      const beat=wrap(t/5.8+i*.16);
+      const power=beat<.34 ? Math.pow(Math.sin(Math.PI*beat/.34),2) : 0;
+      const sweep=.87+.06*Math.sin(1.9*t+i)+power*(.62*Math.cos(beat*57)-.38);
+      c.save();c.translate(x,y);c.rotate(.09*Math.cos(u*tau*1.7)+.06*Math.sin(i+t));
+      c.scale(size,size);c.globalAlpha=.93*Math.min(1,u*9);
+      for(const side of [-1,1]){
+        c.save();c.scale(1,side*sweep);
+        shape(c,'#233847','M-4 0Q-3 -5 -13 -15Q0 -10 4 -1L3 1Z');
+        shape(c,'#65777b','M-2 -2L-8 -10Q0 -5 2 -1Z');
+        c.restore();
+      }
+      shape(c,'#192f40','M12 -1L8 -2Q6 -5 1 -3L-6 -1L-15 -4L-8 0L-15 4L-6 1Q4 5 8 1Z');
+      shape(c,'#fff5db','M-5 0Q3 0 6 1Q3 3 -5 0');
+      c.restore();
+    });
+  }
+
+  // A small white butterfly alights on the wildflowers between flights.
+  function meadow(c,t) {
+    const u=wrap(t/24+.1);
+    const lift=Math.pow(Math.max(0,Math.sin(tau*u-.3)),1.3);
+    const x=216+lift*(39+Math.sin(t*.94)*23);
+    const y=246-lift*(59+11*Math.cos(t*1.4));
+    c.save();c.translate(x,y);c.rotate(-.35+.28*Math.sin(t*1.6));
+    const wings=.64+.1*Math.sin(3*t)+.26*lift*Math.sin(17*t);
+    c.scale(wings,1);
+    shape(c,'#fcf9df','M0 2Q-10 5 -8 -5Q-7 -10 0 0Q8 -10 9 -4Q10 5 0 2');
+    stroke(c,'#825527',1.3,'M0 -2L0 4');
+    c.restore();
+  }
+
+  function paddyLight(c,t){
+    // Small glints on the flooded rice paddies. The bank stays still.
+    for(const [x,y,span] of [[575,130,47],[649,147,57],[719,157,49],[686,181,63]]){
+      for(let i=0;i<5;i++){
+        const f=wrap(t*.21+noise(i+span));
+        c.fillStyle='rgba(255,251,209,'+(.67*Math.pow(Math.sin(f*Math.PI),6))+')';
+        c.fillRect(x+noise(i+5)*span+f*6,y+noise(i+21)*5,3+noise(i)*9,1.4);
+      }
+    }
+  }
+
   // The painted train occupies a narrow opening. Rebuild the far bank behind it,
   // then layer the moving carriages between that bank and the front trusses.
   function bridgeBackdrop(c,img) {
@@ -217,9 +278,11 @@
     img.after(canvas);
     const w=img.naturalWidth,h=img.naturalHeight;
     let bg=img;
-    if(key==='urban-flood'){
+    if(key==='urban-flood'||key==='river-valley'){
       bg=document.createElement('canvas');bg.width=w;bg.height=h;
-      const b=bg.getContext('2d');b.drawImage(img,0,0);bridgeBackdrop(b,img);
+      const b=bg.getContext('2d');b.drawImage(img,0,0);
+      if(key==='urban-flood')bridgeBackdrop(b,img);
+      else clearSky(b,img);
     }
     frames.set(frame,{img,key,canvas,ctx:canvas.getContext('2d'),w,h,bg,visible:false});
     resize.observe(frame);observer.observe(frame);
@@ -242,6 +305,9 @@
       c.drawImage(bg,0,0);
       clouds(c,key,elapsed);
       stream(c,key,elapsed);
+      if(key==='river-valley')swallows(c,elapsed);
+      if(key==='fieldwork')meadow(c,elapsed);
+      if(key==='river-flood')paddyLight(c,elapsed);
       if(key==='urban-flood'||key==='mail')reflections(c,key,elapsed);
       if(key==='urban-flood')train(c,elapsed);
       if(key==='campus'||key==='mail')leaves(c,key,elapsed);

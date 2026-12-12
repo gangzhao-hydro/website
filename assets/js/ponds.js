@@ -11,7 +11,7 @@
   const ratio = () => Math.min(devicePixelRatio || 1, 1.6);
   const tau = 2 * Math.PI;
   const hash = i => { const n = Math.sin(i * 49.2 + 7.1) * 18624; return n - Math.floor(n); };
-  const pools = Array.from(garden.querySelectorAll('.paper-tray'));
+  const pools = Array.from(garden.querySelectorAll('.paper-pond'));
   const water = [];
   let fall, time = 0, last = 0;
 

@@ -11,15 +11,13 @@
 {% assign venue = include.paper.venue %}
 {% if venue == nil and include.doi contains 'ssrn' %}{% assign venue = 'SSRN' %}{% endif %}
 {% capture citation_line %}{% if venue and venue != '' %}{{ venue }} · {% endif %}{{ include.year }}{% endcapture %}
-<div class="paper-piece topic--{{ include.topic }}">
-  <a class="paper-bead" href="{{ destination | escape }}" target="_blank" rel="noopener noreferrer"
+<div class="paper-fish topic--{{ include.topic }}">
+  <a class="fish-link" href="{{ destination | escape }}" target="_blank" rel="noopener noreferrer"
     data-paper-title="{{ include.paper.title | escape }}"
     data-paper-citation="{{ citation_line | escape }}"
     aria-label="{{ include.paper.title | escape }} — {{ citation_line | escape }}"
     title="{{ include.paper.title | escape }} — {{ citation_line | escape }}">
-    <span class="bead-character" aria-hidden="true">
-      <img class="goldfish" src="{{ '/images/watershed/fish-' | append: include.topic | append: '.png' | relative_url }}" alt="">
-    </span>
+    <img class="goldfish" src="{{ '/images/watershed/fish-' | append: include.topic | append: '.png' | relative_url }}" alt="">
   </a>
   <template>
     <p class="paper-dialog__tag">{{ topic_info.label | escape }} · {{ record_type | escape }}</p>

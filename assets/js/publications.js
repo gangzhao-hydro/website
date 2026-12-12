@@ -20,25 +20,25 @@
   var arenas = [];
   var garden = library.querySelector(".paper-collections");
   var collections = Array.from(library.querySelectorAll(".paper-collection")).map(function (section) {
-    var pieces = Array.from(section.querySelectorAll(".paper-piece")).map(function (piece) {
-      var bead = piece.querySelector(".paper-bead");
+    var pieces = Array.from(section.querySelectorAll(".paper-fish")).map(function (piece) {
+      var link = piece.querySelector(".fish-link");
       var template = piece.querySelector("template");
-      bead.setAttribute("title", "");
-      bead.addEventListener("pointerenter", function (event) {
-        if (event.pointerType === "mouse" || event.pointerType === "pen") showPeek(bead);
+      link.setAttribute("title", "");
+      link.addEventListener("pointerenter", function (event) {
+        if (event.pointerType === "mouse" || event.pointerType === "pen") showPeek(link);
       });
-      bead.addEventListener("pointerleave", function () { hidePeek(bead); });
-      bead.addEventListener("focus", function () {
-        if (bead.matches(":focus-visible") && !dialog.open) showPeek(bead);
+      link.addEventListener("pointerleave", function () { hidePeek(link); });
+      link.addEventListener("focus", function () {
+        if (link.matches(":focus-visible") && !dialog.open) showPeek(link);
       });
-      bead.addEventListener("blur", function () { hidePeek(bead); });
+      link.addEventListener("blur", function () { hidePeek(link); });
 
       if (typeof dialog.showModal === "function") {
-        bead.setAttribute("aria-haspopup", "dialog");
-        bead.addEventListener("click", function (event) {
+        link.setAttribute("aria-haspopup", "dialog");
+        link.addEventListener("click", function (event) {
           if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           event.preventDefault();
-          lastOpened = bead;
+          lastOpened = link;
           hidePeek();
           detail.replaceChildren(template.content.cloneNode(true));
           dialog.showModal();
@@ -51,21 +51,21 @@
     return { section: section, pieces: pieces, count: section.querySelector("[data-collection-count]") };
   });
 
-  function showPeek(bead) {
-    activePeek = bead;
-    peekTitle.textContent = bead.dataset.paperTitle;
-    peekCitation.textContent = bead.dataset.paperCitation;
+  function showPeek(link) {
+    activePeek = link;
+    peekTitle.textContent = link.dataset.paperTitle;
+    peekCitation.textContent = link.dataset.paperCitation;
     peek.hidden = false;
 
-    var bounds = bead.getBoundingClientRect();
+    var bounds = link.getBoundingClientRect();
     var left = bounds.left + (bounds.width - peek.offsetWidth) / 2;
     var top = bounds.top - peek.offsetHeight - 8;
     peek.style.left = Math.max(8, Math.min(left, document.documentElement.clientWidth - peek.offsetWidth - 8)) + "px";
     peek.style.top = (top >= 8 ? top : bounds.bottom + 8) + "px";
   }
 
-  function hidePeek(bead) {
-    if (bead && activePeek !== bead) return;
+  function hidePeek(link) {
+    if (link && activePeek !== link) return;
     activePeek = null;
     peek.hidden = true;
   }
@@ -117,7 +117,9 @@
           var phase = i * 2 * Math.PI / 24;
           // The head and gills occupy the fixed front half. At the flexible
           // tail, phase lag and foreshortening follow a travelling fin wave.
-          for (var x=0; x<160; x++) {
+          // The rightmost 5% is atlas padding, outside the nose of every fish.
+          // Leave it transparent to avoid sampling a neighbouring sprite.
+          for (var x=0; x<152; x++) {
             var f = Math.max(0, 1-x/116);
             var bend = Math.sin(phase-2.35*f)*f*f;
             var half = 64*(1-.27*Math.abs(bend));
@@ -136,11 +138,11 @@
     return fish;
   }
 
-  // Each tray is its own little world. Positions use pixels; speeds use pixels/second.
+  // Each pond is its own little world. Positions use pixels; speeds use pixels/second.
   function layoutArenas() {
     arenas = collections.filter(function (collection) { return !collection.section.hidden; }).map(function (collection) {
-      var floor = collection.section.querySelector(".paper-tray__beads");
-      floor.classList.add("is-roaming");
+      var floor = collection.section.querySelector(".pond-swimmers");
+      floor.classList.add("is-swimming");
       floor.querySelectorAll(".fish-food").forEach(function (portion) { portion.remove(); });
       var pieces = collection.pieces.filter(function (piece) { return !piece.element.hidden; });
       var size = pieces.length ? pieces[0].element.offsetWidth : 48;
@@ -166,7 +168,7 @@
         }
         var particle = {
           element: piece.element,
-          bead: piece.element.querySelector(".paper-bead"),
+          link: piece.element.querySelector(".fish-link"),
           size: size,
           fish: prepareFish(piece),
           phase: Math.random()*24,
@@ -177,8 +179,7 @@
           growth: 1,
           targetGrowth: 1,
           hunger: 0,
-          resetIn: 0,
-          fedFor: 0
+          resetIn: 0
         };
         particle.bearing=particle.target=particle.angle;
         particle.velocity=particle.speed*.65;
@@ -288,7 +289,6 @@
     var shimmer=Math.sin(particle.phase*Math.PI/12)*.047;
     var heading=particle.bearing+shimmer;
     particle.element.style.setProperty("--heading",heading.toFixed(3)+"rad");
-    particle.element.style.setProperty("--depth",(24+13*Math.sin(particle.depth)).toFixed(1)+"%");
     var fish=particle.fish;
     var frame=Math.floor(particle.phase)%24;
     if (fish && fish.cycle && fish.frame!==frame) {
@@ -296,9 +296,7 @@
       fish.ctx.drawImage(fish.cycle[frame],0,0);
       fish.frame=frame;
     }
-    particle.element.style.setProperty("--bead-growth", (particle.growth*(.965+.035*Math.sin(particle.depth))).toFixed(3));
-    particle.element.classList.toggle("is-fed", particle.fedFor > 0);
-    particle.element.classList.toggle("is-full", particle.resetIn > 0);
+    particle.element.style.setProperty("--fish-growth", (particle.growth*(.965+.035*Math.sin(particle.depth))).toFixed(3));
   }
 
   function bodyRadius(particle) {
@@ -307,7 +305,6 @@
 
   function updateGrowth(particle, dt) {
     particle.hunger += dt;
-    particle.fedFor = Math.max(0, particle.fedFor - dt);
     if (particle.resetIn > 0) {
       particle.resetIn = Math.max(0, particle.resetIn - dt);
       if (particle.resetIn === 0) { particle.targetGrowth = 1; particle.hunger = 0; }
@@ -320,13 +317,12 @@
 
   function feed(particle) {
     particle.hunger = 0;
-    particle.fedFor = 1.1;
     particle.targetGrowth = Math.min(1.66, particle.targetGrowth + .22);
     if (particle.targetGrowth >= 1.66) particle.resetIn = 1.6;
   }
 
   function pinned(particle) {
-    return particle.bead === activePeek || particle.bead === document.activeElement || particle.bead.matches(":hover");
+    return particle.link === activePeek || particle.link === document.activeElement || particle.link.matches(":hover");
   }
 
   function contain(particle, arena) {

@@ -4,9 +4,18 @@
   const portrait = document.querySelector(".portrait-toggle");
   if (portrait) {
     const illustration = portrait.querySelector(".portrait-reverse");
-    const enable = () => { portrait.disabled = false; };
-    if (illustration.naturalWidth) enable();
-    else illustration.addEventListener("load", enable, {once: true});
+    const photo = portrait.querySelector("img:not(.portrait-reverse)");
+    function checkPortrait() {
+      if (illustration.complete && !illustration.naturalWidth) {
+        portrait.setAttribute("aria-pressed", "false");
+      }
+      portrait.disabled = !illustration.naturalWidth || !photo.naturalWidth;
+    }
+    for (const face of [illustration, photo]) {
+      face.addEventListener("load", checkPortrait, {once: true});
+      face.addEventListener("error", checkPortrait, {once: true});
+    }
+    checkPortrait();
     portrait.addEventListener("click", () => {
       portrait.setAttribute("aria-pressed", String(portrait.getAttribute("aria-pressed") !== "true"));
     });

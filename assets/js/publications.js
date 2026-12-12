@@ -151,6 +151,7 @@
       if (pieces.length < 5) height = 168;
       floor.style.height = height + "px";
       var arena = { floor: floor, width: width, height: height, particles: [], portions: [],
+        biteRadius: 14 * (parseFloat(getComputedStyle(floor).getPropertyValue("--food-scale")) || 1),
         minimum: Math.min(pieces.length, pieces.length > 20 ? 3 : pieces.length > 5 ? 2 : 1) };
       pieces.forEach(function (piece, index) {
         // Best-candidate sampling breaks up straight rows while keeping links apart.
@@ -427,7 +428,7 @@
             var radius=bodyRadius(particle)*.91;
             var mouthX=particle.x+particle.size/2+Math.cos(particle.bearing)*radius;
             var mouthY=particle.y+particle.size/2+Math.sin(particle.bearing)*radius;
-            return Math.hypot(portion.x-mouthX,portion.y-mouthY)<14;
+            return Math.hypot(portion.x-mouthX,portion.y-mouthY)<arena.biteRadius;
           });
           if (eater) {
             feed(eater);

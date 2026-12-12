@@ -453,7 +453,7 @@ a:hover { color: #164863; }
 .library-hero__actions .library-motion-toggle { border-radius: 8px; }
 @media print, (prefers-reduced-motion: reduce) { .motion-frame > canvas { display: none; } }
 
-// The photograph stays visible until the alternate portrait has loaded.
+// The pressed state shows the transparent illustration on first paint.
 .sidebar .portrait-toggle {
   position: relative; display: block; padding: 0; margin: 1px;
   width: 148px; aspect-ratio: 4 / 5; perspective: 720px;

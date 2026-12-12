@@ -205,7 +205,7 @@
 .fish-food {
   position: absolute; z-index: 1; pointer-events: none; user-select: none;
   width: 28px; height: 28px;
-  transform: translate(-50%, -50%) scale(1);
+  transform: translate(-50%, -50%) scale(var(--food-scale, 1));
   transition: transform .2s ease-in, opacity .2s ease-in;
   i {
     position: absolute; border-radius: 50%; transform: translate(-50%, -50%);
@@ -229,7 +229,7 @@
   .pond-key { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
   .pond-key span { font-size: 12px; gap: 4px; }
   .pond-key img { width: 32px; }
-  .paper-collections { --edge: 15px; gap: 22px; }
+  .paper-collections { --edge: 15px; --food-scale: .68; gap: 22px; }
   .paper-collection__heading { left: 14px; top: 0; gap: 7px; padding: 6px 10px; border-radius: 12px 4px; }
   .paper-collection__heading h2 { font-size: 16px; }
   .paper-collection__count { font-size: 11px; padding-left: 6px; }

@@ -12,10 +12,10 @@
       {% assign portrait = portrait | prepend: "/images/" | relative_url %}
     {% endunless %}
     {% if author.illustration %}
-      <button type="button" class="portrait-toggle" disabled aria-pressed="false" aria-label="Illustrated portrait of {{ author.name | escape }}" title="Flip portrait">
+      <button type="button" class="portrait-toggle" disabled aria-pressed="true" aria-label="Illustrated portrait of {{ author.name | escape }}" title="Flip portrait">
         <span class="portrait-faces">
           <img src="{{ portrait }}" alt="{{ author.name | escape }}" itemprop="image">
-          <img class="portrait-reverse" src="{{ author.illustration | prepend: '/images/' | relative_url }}" alt="" decoding="async" fetchpriority="low">
+          <img class="portrait-reverse" src="{{ author.illustration | prepend: '/images/' | relative_url }}" alt="" fetchpriority="high">
         </span>
         <i class="fa-solid fa-rotate" aria-hidden="true"></i>
       </button>

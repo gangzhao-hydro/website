@@ -11,7 +11,7 @@ layout_style: research-page
 
 <p class="research-lead">My research at Institute of Science Tokyo focuses on flood modelling and risk assessment by combining hydrological and hydrodynamic models, remote sensing, and artificial intelligence. The work spans three connected research directions.</p>
 
-<nav class="research-jump" aria-label="Research directions"><a href="#mountain-flash-floods">Flash floods <span aria-hidden="true">↗</span></a><a href="#river-floods">River floods <span aria-hidden="true">↗</span></a><a href="#urban-floods">Urban floods <span aria-hidden="true">↗</span></a></nav>
+<nav class="research-jump" aria-label="Research directions"><a class="topic--flash-flood" href="#mountain-flash-floods"><span class="research-overview__icon" aria-hidden="true">{% include research-icon.html topic="flash-flood" %}</span>Flash floods <span aria-hidden="true">↗</span></a><a class="topic--river-flood" href="#river-floods"><span class="research-overview__icon" aria-hidden="true">{% include research-icon.html topic="river-flood" %}</span>River floods <span aria-hidden="true">↗</span></a><a class="topic--urban-flood" href="#urban-floods"><span class="research-overview__icon" aria-hidden="true">{% include research-icon.html topic="urban-flood" %}</span>Urban floods <span aria-hidden="true">↗</span></a></nav>
 
 <section class="research-direction topic--flash-flood" aria-labelledby="mountain-flash-floods">
   <div class="research-direction__copy">

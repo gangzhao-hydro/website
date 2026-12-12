@@ -28,7 +28,14 @@ redirect_from:
     <a href="{{ '/people/' | relative_url }}">Research team and students</a>
   </div>
   </div>
-  <div class="profile-intro__art" aria-hidden="true"><img src="{{ '/images/river-valley.jpg' | relative_url }}" width="1150" height="920" alt="" fetchpriority="high"><span>Catchments · Rivers · Cities</span></div>
+  <div class="profile-intro__art" aria-hidden="true"><img src="{{ '/images/river-valley.jpg' | relative_url }}" width="1150" height="920" alt="" fetchpriority="high">
+    <svg class="river-lights" viewBox="0 0 500 400" preserveAspectRatio="none" fill="white" focusable="false" aria-hidden="true">
+      <path d="M130 239q1 5 10 6-9 1-10 6-1-5-10-6 9-1 10-6Z"/>
+      <path d="M90 266q1 6 12 7-11 1-12 7-1-6-12-7 11-1 12-7Z"/>
+      <path d="M186 288q1 5 9 6-8 1-9 6-1-5-9-6 8-1 9-6Z"/>
+      <path d="M226 317q1 6 12 7-11 1-12 7-1-6-12-7 11-1 12-7Z"/>
+    </svg>
+    <span>Catchments · Rivers · Cities</span></div>
 </div>
 
 ## Research

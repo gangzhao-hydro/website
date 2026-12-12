@@ -4,6 +4,7 @@ title: "Research Team and Students"
 description: "Postdoctoral researchers, visiting scholars, and current and former master's students working with Gang Zhao, with research topics in flood and hydrological modelling."
 permalink: /people/
 author_profile: true
+landscape: fieldwork
 layout_style: people-page
 ---
 

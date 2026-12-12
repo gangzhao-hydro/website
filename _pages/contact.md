@@ -4,6 +4,8 @@ title: "Contact"
 description: "Contact Gang Zhao, Assistant Professor at Institute of Science Tokyo, Yokohama Campus, G5 Building, Room 203."
 permalink: /contact/
 author_profile: true
+landscape: mail
+layout_style: contact-page
 ---
 
 ## Gang Zhao

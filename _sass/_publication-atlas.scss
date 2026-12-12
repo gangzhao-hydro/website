@@ -82,13 +82,16 @@
 
 .library-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 1.5rem;
-  padding: clamp(1.15rem, 3vw, 2rem) clamp(1.25rem, 4vw, 3rem);
-  border: 1px solid #ccdfda;
-  border-radius: 16px;
-  background: radial-gradient(ellipse at 93% 10%, #bfe5df, transparent 72%), linear-gradient(116deg, #e7f3fd, #d7eaff);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: 14px clamp(22px, 4vw, 60px);
+  align-items: center;
+  margin-bottom: 2rem;
+
+  .library-hero__copy { grid-row: 1 / 3; }
+  .library-hero__art {
+    width: 100%; height: clamp(110px, 10vw, 154px);
+    border-radius: 13px; object-fit: cover; display: block;
+  }
 
   h1 { font-family: $display; font-weight: 500; margin: 0 0 .5rem; color: $academic-ink; font-size: clamp(2.25rem, 5vw, 4.35rem); line-height: 1; letter-spacing: -.045em; }
   p { margin: 0 0 1rem; color: #354c67; font-size: .98rem; }
@@ -405,7 +408,9 @@
 
 @media (max-width: 42em) {
   .library-hero, .paper-collections { grid-template-columns: minmax(0, 1fr); }
-  .library-hero { gap: 1rem; }
+  .library-hero { gap: 1rem; margin-bottom: .6rem; }
+  .library-hero .library-hero__copy { grid-row: auto; }
+  .library-hero .library-hero__art { height: clamp(86px, 26vw, 124px); }
   .library-hero h1 { font-size: clamp(1.7rem, 9vw, 2.5rem); }
   .library-hero__tools .library-search-status { position: static; }
 }

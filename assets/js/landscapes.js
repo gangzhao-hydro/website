@@ -102,11 +102,20 @@
   // Only the canvas backdrop changes. Leave the original painting in place
   // for visitors who prefer reduced motion or have scripting disabled.
   function clearSky(c,img) {
-    for (const [x,y,r,sx,sy] of [[966,70,18,928,70],[1017,99,15,1078,99],[1054,88,14,1054,58]]) {
-      c.save();
-      c.beginPath(); c.ellipse(x,y,r,r,0,0,tau); c.clip();
-      c.drawImage(img,sx-r,sy-r,2*r,2*r,x-r,y-r,2*r,2*r);
-      c.restore();
+    // Sunlight fades vertically. Blend adjacent sky at the same height
+    // across the bird silhouettes, feathering the edges into the paper.
+    const patch=document.createElement('canvas');
+    patch.width=patch.height=42;
+    const pen=patch.getContext('2d');
+    const mask=pen.createRadialGradient(21,21,11,21,21,20);
+    mask.addColorStop(0,'#fff'); mask.addColorStop(1,'rgba(255,255,255,0)');
+    for (const [x,y,sx] of [[966,70,928],[1017,99,1033],[1054,88,1078]]) {
+      pen.clearRect(0,0,42,42);
+      pen.drawImage(img,sx-3,y-21,6,42,0,0,42,42);
+      pen.globalCompositeOperation='destination-in';
+      pen.fillStyle=mask; pen.fillRect(0,0,42,42);
+      pen.globalCompositeOperation='source-over';
+      c.drawImage(patch,x-21,y-21);
     }
   }
 

@@ -6,6 +6,7 @@
   const root = garden.dataset.art;
   const banks = garden.querySelector('.banks');
   const cascade = garden.querySelector('.cascade');
+  const plants = new Image();
   const stones = new Image();
   const ledge = new Image();
   const ratio = () => Math.min(devicePixelRatio || 1, 1.6);
@@ -129,32 +130,124 @@
     ctx.setTransform(ratio(),0,0,ratio(),0,0);
     return ctx;
   }
+  // The same shoreline clips the water, seats the rocks and bounds the fish.
+  // The two lobes have opposing curves at the central spillway.
+  const outlines = [
+    [[.01,.48],[.07,.24],[.22,.065],[.38,.04],[.55,.107],[.75,.028],[.91,.14],[.991,.42],
+     [.95,.75],[.81,.91],[.62,.99],[.46,.925],[.31,.98],[.13,.91],[.033,.74]],
+    [[.009,.43],[.055,.20],[.18,.06],[.34,.113],[.48,.064],[.63,.015],[.81,.064],[.96,.225],
+     [.986,.48],[.928,.69],[.85,.9],[.63,.987],[.47,.913],[.26,.979],[.087,.86],[.035,.67]]
+  ];
+  function shoreline(pool) {
+    const w=pool.clientWidth,h=pool.clientHeight,lower=pool===pools[1];
+    const tall=lower && h>w*1.35;
+    const vertical=[
+      [.012,.46],[.068,.34],[.024,.21],[.089,.087],[.25,.027],[.48,.015],
+      [.69,.008],[.88,.041],[.972,.13],[.92,.26],[.989,.39],[.95,.54],
+      [.976,.72],[.92,.87],[.795,.958],[.57,.984],[.35,.977],[.15,.928],
+      [.039,.82],[.074,.67],[.008,.58]
+    ];
+    const nodes=(tall?vertical:outlines[lower?1:0]).map(([x,y])=>[x*w,y*h]);
+    const edge=[];
+    nodes.forEach((b,i)=>{
+      const at=j=>nodes[(i+j+nodes.length)%nodes.length],a=at(-1),c=at(1),d=at(2);
+      for(let j=0;j<14;j++){
+        const t=j/14;
+        edge.push(b.map((v,k)=>v+.5*t*(c[k]-a[k]+t*(2*a[k]-5*v+4*c[k]-d[k]+t*(3*(v-c[k])+d[k]-a[k])))));
+      }
+    });
+    return edge;
+  }
+
+  // Cache horizontal water spans once per layout, including a safety margin
+  // for the stone overhang and the largest part of a turning tail.
+  garden.swimLimits=floor=>{
+    const pool=floor.parentElement,edge=shoreline(pool);
+    const spans=Array.from({length:pool.clientHeight+1},()=>[Infinity,-Infinity]);
+    edge.forEach(([x,y],i)=>{
+      const [u,v]=edge[(i+1)%edge.length];
+      for(let row=Math.ceil(Math.min(y,v));row<Math.max(y,v);row++){
+        const px=x+(u-x)*(row-y)/(v-y);
+        if(spans[row]){
+          spans[row][0]=Math.min(spans[row][0],px);
+          spans[row][1]=Math.max(spans[row][1],px);
+        }
+      }
+    });
+    const margin=pool.offsetLeft*.99,ox=floor.offsetLeft,oy=floor.offsetTop;
+    // At the two tips, the shallow indentations can split one scanline
+    // into two channels. Stay below/above those tips to avoid the islands.
+    const tall=pool===pools[1] && pool.clientHeight>pool.clientWidth*1.35;
+    const top=pool.clientHeight*(tall ? .024 : .114);
+    const bottom=pool.clientHeight*(tall ? .97 : .91);
+    const height=floor.clientHeight,width=floor.clientWidth;
+    const cache=new Map();
+    return (y,r)=>{
+      const radius=Math.min(Math.ceil(r/4)*4,Math.floor(Math.min(width,height)*.42));
+      let rows=cache.get(radius);
+      if(!rows){
+        rows=[];
+        const pad=margin+radius;
+        for(let j=0;j<=height;j++){
+          let left=radius, right=width-radius;
+          if(j<radius || j>height-radius || j+oy<top+pad || j+oy>bottom-pad)continue;
+          for(let k=-6;k<=6;k++){
+            const dy=pad*k/6, dx=Math.sqrt(Math.max(0,pad*pad-dy*dy));
+            const span=spans[Math.round(oy+j+dy)];
+            if(!span){left=Infinity;break;}
+            left=Math.max(left,span[0]+dx-ox);
+            right=Math.min(right,span[1]-dx-ox);
+          }
+          if(left<right)rows[j]={left,right,y:j};
+        }
+        // Project positions beyond the rounded tips back into open water.
+        const first=rows.find(Boolean) || {left:width/2,right:width/2,y:height/2};
+        for(let j=0;j<=height;j++)if(!rows[j])rows[j]=rows[j-1]||first;
+        cache.set(radius,rows);
+      }
+      return rows[Math.round(Math.min(height,Math.max(0,y)))];
+    };
+  };
+
   function arrange(){
     const w=garden.clientWidth,h=garden.clientHeight;
-    if(!w||!h)return;
+    if(!w||!h){fall=null;cascade.hidden=true;return;}
     const c=fit(banks,w,h);
     const visible=pools.filter(p=>p.clientWidth);
     if (!visible.length) { cascade.hidden=true; fall=null; return; }
-    const edge=visible[0].offsetLeft;
-    const scale=Math.min(73,Math.max(37,edge*2.2));
-    const outlet=w<680 ? .79 : .61;
-    const x0=w*outlet, spread=Math.min(72,w*.092);
+    const edge=visible[0].offsetLeft,scale=Math.max(1,edge*1.78);
+    const outlet=w<680 ? .70 : .61;
+    const x0=w*outlet,spread=Math.min(72,w*.092);
     water.forEach(item=>item.resize(outlet));
-    const rects=visible.map(p=>({x:p.offsetLeft,y:p.parentElement.offsetTop+p.offsetTop,w:p.offsetWidth,h:p.offsetHeight}));
+    const contours=visible.map(p=>{
+      const points=shoreline(p);
+      p.style.clipPath='polygon('+points.map(([x,y])=>x.toFixed(1)+'px '+y.toFixed(1)+'px').join(',')+')';
+      return points.map(([x,y])=>[x+p.offsetLeft,y+p.parentElement.offsetTop+p.offsetTop]);
+    });
     fall=null;cascade.hidden=visible.length!==2;
-    const start=rects[0].y+rects[0].h;
     if(visible.length===2){
-      const end=rects[1].y;
+      function level(points,bottom){
+        const cuts=[];
+        points.forEach(([x,y],i)=>{
+          const [u,v]=points[(i+1)%points.length];
+          if((x>x0)!==(u>x0))cuts.push(y+(v-y)*(x0-x)/(u-x));
+        });
+        return bottom?Math.max(...cuts):Math.min(...cuts);
+      }
+      const start=level(contours[0],true),end=level(contours[1],false);
       const fw=spread*3.9,fh=end-start+66;
+      // A tapered mossy sill supports the waterfall between the two curves.
+      c.fillStyle='#445940';
+      c.beginPath();
+      c.moveTo(x0-spread*1.28,start-5);c.lineTo(x0+spread*1.28,start-5);
+      c.lineTo(x0+spread*1.48,end+6);c.lineTo(x0-spread*1.48,end+6);
+      c.closePath();c.fill();
       Object.assign(cascade.style,{width:fw+'px',height:fh+'px',left:(x0-fw/2)+'px',top:(start-18)+'px'});
       fall={ctx:fit(cascade,fw,fh),w:fw,h:fh,spread};
-      c.fillStyle='#344e41';
-      c.fillRect(edge,start-2,w-2*edge,end-start+4);
-      // Carry the upstream colour over the lip between the rocks.
-      const lip=c.createLinearGradient(0,start-14,0,start+26);
-      lip.addColorStop(0,'#68d3b800');lip.addColorStop(.36,'#58c4af');lip.addColorStop(1,'#216e6d');
+      const lip=c.createLinearGradient(0,start-14,0,end+12);
+      lip.addColorStop(0,'#68d3b800');lip.addColorStop(.28,'#58c4af');lip.addColorStop(1,'#216e6d');
       c.fillStyle=lip;
-      c.fillRect(x0-spread,start-14,spread*2,40);
+      c.fillRect(x0-spread,start-14,spread*2,end-start+26);
       waterfall(time);
     }
     if(!stones.naturalWidth)return;
@@ -164,35 +257,81 @@
       const i=Math.floor(random()*8);
       c.save();c.translate(x,y);c.rotate((random()-.5)*.56);
       c.scale(random()>.5?1:-1,1);
-      c.shadowColor='#061e20b0';c.shadowOffsetY=s*.095;c.shadowBlur=5;
+      c.shadowColor='#061e20a0';c.shadowOffsetY=s*.095;c.shadowBlur=5;
       c.drawImage(stones,i%4*150,Math.floor(i/4)*150,150,150,-s/2,-s*aspect/2,s,s*aspect);
       c.restore();
     }
-    function bank(y,join) {
-      for(let x=edge*.95;x<w-edge*.55;){
-        const s=scale*(.68+random()*.56);
-        if(!join || Math.abs(x-x0)>spread*.73+s*.36) rock(x,y+(random()-.5)*scale*.2,s,.63+random()*.29);
-        x+=s*.55;
-      }
+    function plant(tile,x,y,s,flip=false){
+      if(!plants.naturalWidth)return;
+      const cell=plants.naturalWidth/3;
+      s=Math.min(s,w*.25);
+      const cx=Math.max(s/2,Math.min(w-s/2,x));
+      const cy=Math.max(s*.44,Math.min(h-s*.42,y));
+      c.save();c.translate(cx,cy);if(flip)c.scale(-1,1);
+      c.shadowColor='#132d25a1';c.shadowOffsetY=s*.043;c.shadowBlur=s*.055;
+      c.drawImage(plants,tile%3*cell,Math.floor(tile/3)*cell,cell,cell,-s/2,-s/2,s,s);
+      c.restore();
     }
     if(fall){
-      bank((start+rects[1].y)/2,true);
-      for(let k=0;k<2;k++)for(let j=0;j<12;j++){
-        const x=hash(j*14+k+4)*w;
-        if(x>edge && x<w-edge && Math.abs(x-x0)>spread*1.34)
-          rock(x,start+(rects[1].y-start)*(.27+k*.47),scale*(.39+hash(j+19)*.42),.91);
+      const start=cascade.offsetTop+18,end=start+fall.h-66;
+      for(const side of [-1,1]){
+        const x=x0+side*spread*1.45;
+        for(let y=start;y<end+scale*.2;y+=scale*.38){
+          rock(x+(random()-.5)*scale*.25,y,scale*.94,.89);
+        }
+        plant(side<0?3:4,x+side*scale*.36,(start+end)/2,scale*1.1);
       }
     }
-    rects.forEach(({x,y,w:width,h:height},i)=>{
-      bank(y,fall&&i===1);bank(y+height,fall&&i===0);
-      for(const side of [x,x+width]){
-        for(let j=0;j<=height+10;){
-          const s=scale*(.58+random()*.45);
-          rock(side+(random()-.5)*scale*.18,y+j,s,1.08);
-          j+=s*.59;
+    contours.forEach((points,index)=>{
+      const pool=visible[index],lower=pool===pools[1];
+      const mid=pool.parentElement.offsetTop+pool.offsetTop+pool.clientHeight/2;
+      const path=new Path2D();
+      points.forEach(([x,y])=>path.lineTo(x,y));path.closePath();
+      c.save();c.strokeStyle='#174e4566';c.shadowColor='#0e4d43';c.shadowBlur=scale*.35;
+      c.lineWidth=scale*.36;c.stroke(path);c.restore();
+      let step=0;
+      const tufts=[];
+      points.forEach(([x,y],i)=>{
+        const [u,v]=points[(i+1)%points.length],dist=Math.hypot(u-x,v-y);
+        while(step<dist){
+          const px=x+(u-x)*step/dist,py=y+(v-y)*step/dist;
+          const s=scale*(.57+random()*.51);
+          const spilling=fall && (lower?py<mid:py>mid) && Math.abs(px-x0)<spread*.78;
+          if(!spilling){
+            rock(px,py+(random()-.5)*scale*.13,s,.78+random()*.2);
+            if(random()<.45)rock(px+(random()-.5)*s,py+s*.2,s*.48,.86);
+            if(random()<.105 && Math.abs(px-x0)>spread*1.55)tufts.push([4,px,py-s*.13,s*.86,random()<.5]);
+          }
+          step+=s*.48;
         }
-        rock(side+Math.sign(w/2-side)*edge*.65,y+edge*.54,scale*1.05,.94);
-        rock(side+Math.sign(w/2-side)*edge*.65,y+height-edge*.6,scale,.88);
+        step-=dist;
+      });
+      tufts.forEach(args=>plant(...args));
+      const top=mid-pool.clientHeight/2;
+      // A few taller silhouettes frame the pools; low flowers lead the eye
+      // from the headwater to the cascade and down to the lotus leaves.
+      const planting=pool===pools[1] && pool.clientHeight>pool.clientWidth*1.35?
+        [[0,.084,.099,2.55],[3,.08,.106,1.28],[2,.93,.269,2.35],[5,.925,.275,1.28],
+         [4,.036,.465,1.46],[3,.957,.564,1.42],[5,.071,.683,1.23],[4,.92,.866,1.38],
+         [3,.135,.923,1.39],[4,.295,.968,1.33]]:
+        lower?
+        [[0,.064,.212,2.7],[4,.115,.17,1.28],[3,.047,.225,1.4],[5,.35,.077,1.15],
+         [2,.926,.204,2.45],[4,.922,.163,1.06],[3,.958,.43,1.1],
+         [4,.085,.85,1.55],[5,.139,.907,1.24],[3,.77,.934,1.52],[4,.828,.897,1.19]]:
+        [[1,.929,.216,2.35],[4,.959,.253,1.23],[5,.819,.087,1.15],[3,.518,.078,1.25],
+         [4,.052,.37,1.3],[5,.05,.69,1.36],[4,.229,.956,1.26],[3,.88,.8,1.59],[4,.939,.73,1.14]];
+      for(const [tile,x,y,s] of planting){
+        if(tile>=3 && w<540 && s<1.2)continue;
+        const size=Math.min(s*scale,w*.25);
+        const px=edge+x*pool.clientWidth,py=top+y*pool.clientHeight;
+        const cy=py-size*(tile<3 ? .34 : .07);
+        if(tile===1){
+          const baseX=Math.min(w-size/2,px)-size*.065;
+          const baseY=Math.max(size*.44,cy)+size*.34;
+          rock(baseX,baseY,scale*1.17,.76);
+          plant(4,baseX+size*.18,baseY,scale*.88);
+        }
+        plant(tile,px,cy,size);
       }
     });
   }
@@ -238,6 +377,7 @@
   const observer=new ResizeObserver(arrange);
   observer.observe(garden);pools.forEach(p=>observer.observe(p));
   ledge.onload=arrange;ledge.src=root+'cascade.png';
+  plants.onload=arrange;plants.src=root+'pond-garden.png';
   stones.onload=arrange;stones.src=root+'bank.png';
   // Share the fish clock so that Pause freezes both levels and the spillway.
   garden.drawWater=now=>{

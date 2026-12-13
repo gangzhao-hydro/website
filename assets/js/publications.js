@@ -148,19 +148,24 @@
       var size = pieces.length ? pieces[0].element.offsetWidth : 48;
       var width = floor.clientWidth;
       if (!width) width = size;
-      var height = Math.max(collection.section.id === "latest" ? 206 : 380,
-        Math.ceil(pieces.length * size * size * 1.92 / Math.max(width, size)));
-      if (pieces.length < 5) height = 168;
+      var height = Math.max(collection.section.id === "latest" ? 255 : 440,
+        Math.ceil(pieces.length * size * size * 2.12 / Math.max(width, size)));
+      if (pieces.length < 5) height = 202;
       floor.style.height = height + "px";
       var arena = { floor: floor, width: width, height: height, particles: [], portions: [],
+        limits: garden.swimLimits(floor),
         biteRadius: 14 * (parseFloat(getComputedStyle(floor).getPropertyValue("--food-scale")) || 1),
         minimum: Math.min(pieces.length, pieces.length > 20 ? 3 : pieces.length > 5 ? 2 : 1) };
       pieces.forEach(function (piece, index) {
         // Best-candidate sampling breaks up straight rows while keeping links apart.
         var best = -1, x, y;
         for (var n=0; n<72; n++) {
-          var u=3+Math.random()*Math.max(0,width-size-6);
+          var u;
           var v=3+Math.random()*Math.max(0,height-size-6);
+          var band=arena.limits(v+size/2,size/2);
+          if(!band)continue;
+          v=band.y-size/2;
+          u=band.left+Math.random()*(band.right-band.left)-size/2;
           var space=Math.min(u,width-size-u,v,height-size-v)*.4+size;
           for (var other of arena.particles) space=Math.min(space,Math.hypot(u-other.x,v-other.y));
           if(space>best) { x=u; y=v; best=space; }
@@ -209,8 +214,11 @@
     var margin = Math.min(23, arena.width / 2);
     var best = -Infinity;
     for (var attempt = 0; attempt < 48; attempt++) {
-      var x = margin + Math.random() * (arena.width - margin * 2);
+      var x;
       var y = 24 + Math.random() * (arena.height - 48);
+      var band = arena.limits(y, margin);
+      x = band.left + Math.random() * (band.right - band.left);
+      y = band.y;
       var gap = Infinity;
       for (var other of arena.portions) {
         if (other.active || other.hideIn > 0) {
@@ -326,11 +334,11 @@
   }
 
   function contain(particle, arena) {
-    var inset = Math.max(0, bodyRadius(particle) - particle.size / 2) + 3;
-    var maxX = Math.max(inset, arena.width - particle.size - inset);
-    var maxY = Math.max(inset, arena.height - particle.size - inset);
-    particle.x = Math.max(inset, Math.min(maxX, particle.x));
-    particle.y = Math.max(inset, Math.min(maxY, particle.y));
+    var half = particle.size / 2;
+    var radius = Math.max(half, bodyRadius(particle)) + 2;
+    var band = arena.limits(particle.y + half, radius);
+    particle.x = Math.max(band.left, Math.min(band.right, particle.x + half)) - half;
+    particle.y = Math.abs(band.y-particle.y-half) > .51 ? band.y-half : particle.y;
   }
 
   function steer(p,arena,dt) {
@@ -346,7 +354,8 @@
     } else {
       // Steer before reaching shore. Nearby swimmers yield gently to one another.
       var margin=r*1.75;
-      dx+=2.2*(Math.max(0,1-p.x/margin)-Math.max(0,1-(arena.width-2*r-p.x)/margin));
+      var band=arena.limits(p.y+r,Math.max(r,bodyRadius(p))+2);
+      dx+=2.2*(Math.max(0,1-(p.x+r-band.left)/margin)-Math.max(0,1-(band.right-p.x-r)/margin));
       dy+=2.2*(Math.max(0,1-p.y/margin)-Math.max(0,1-(arena.height-2*r-p.y)/margin));
       for(var q of arena.particles) {
         if(q===p)continue;

@@ -120,9 +120,9 @@
 }
 
 .paper-collections {
-  --edge: clamp(15px, 2.7vw, 35px);
+  --edge: clamp(20px, 3.1vw, 42px);
   position: relative; isolation: isolate; display: grid;
-  grid-template-columns: minmax(0,1fr); gap: 18px;
+  grid-template-columns: minmax(0,1fr); gap: 0;
   margin: 0 0 2rem;
   canvas.banks, canvas.cascade { pointer-events: none; position: absolute; z-index: 3; }
   canvas.banks { inset: 0; width: 100%; height: 100%; }
@@ -140,7 +140,8 @@
 .paper-pond {
   position: relative; isolation: isolate;
   padding: calc(var(--edge) + 16px) calc(var(--edge) + 8px) calc(var(--edge) + 6px);
-  border-radius: 6% 7% 5% 6% / 13% 15% 12% 14%;
+  border-radius: 35% 31% 36% 29% / 35% 36% 40% 42%;
+  &[style*="clip-path"] { border-radius: 0; }
   background: url("../../images/watershed/lotus.jpg") center / 100% 100% no-repeat #188681;
   box-shadow: 0 8px 15px #103d3866;
   &::before { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 10px 24px #043d40a8, inset 0 -5px 14px #19393870; pointer-events: none; }
@@ -192,14 +193,15 @@
 }
 .motion-paused .fish-food::after { animation-play-state: paused; }
 @media (max-width: 670px) {
+  .archive .fish-link { width: clamp(43px, 12vw, 53px); }
   .pond-key { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
   .pond-key span { font-size: 12px; gap: 4px; }
   .pond-key img { width: 32px; }
-  .paper-collections { --edge: 15px; --food-scale: .68; gap: 22px; }
+  .paper-collections { --edge: 19px; --food-scale: .68; gap: 6px; }
   .paper-collection__heading { left: 14px; top: 0; gap: 7px; padding: 6px 10px; border-radius: 12px 4px; }
   .paper-collection__heading h2 { font-size: 16px; }
   .paper-collection__count { font-size: 11px; padding-left: 6px; }
-  .paper-pond { padding-inline: 10px; border-radius: 28px; background-size: cover; }
+  .paper-pond { padding-inline: 14px; background-size: cover; }
 }
 
 @media (max-width: 430px) {
@@ -275,6 +277,6 @@
   .library-hero { gap: 1rem; margin-bottom: .6rem; }
   .library-hero .library-hero__copy { grid-row: auto; }
   .library-hero .library-hero__art { height: clamp(86px, 26vw, 124px); }
-  .library-hero h1 { font-size: clamp(1.7rem, 9vw, 2.5rem); }
+  #main.publication-page .library-hero h1 { font-size: clamp(1.7rem, 9vw, 2.5rem); }
   .library-hero__tools .library-search-status { position: static; }
 }

@@ -1,7 +1,7 @@
 ---
 layout: archive
 title: "Research Team and Students"
-description: "Postdoctoral researchers, visiting scholars, and current and former master's students working with Gang Zhao, with research topics in flood and hydrological modelling."
+description: "Gang Zhao’s research team, master’s students and collaborators in flood hydrology and hydrodynamic modelling."
 permalink: /people/
 author_profile: true
 landscape: fieldwork
@@ -19,23 +19,29 @@ Institutional email: [zhao.g.eb91@m.isct.ac.jp](mailto:zhao.g.eb91@m.isct.ac.jp)
 ## Postdoctoral researcher
 
 * **Kaustav Mondal** — Postdoctoral Researcher, 2026–2029.<br>
-  Research topic: Urban Flood Modelling.
+  Urban flood modelling
 
-## Current master's students
+## Master's students
 
-* **Han Hu** — Master's Student (present).<br>
-  Research topic: Flash Flood Modelling.
-* **Wanyi Sun** — Master's Student (present).<br>
-  Research topic: River Discharge Prediction.
+* **Han Hu**<br>
+  Flash flood modelling
+* **Wanyi Sun**<br>
+  River discharge prediction
+* **Dingyan Chen**<br>
+  Differentiable hydrological modelling
+* **Jiarui Xu**<br>
+  River bathymetry estimation
 
-## Former visiting scholar
+## Collaborators
 
-* **Jun Liu** — Visiting Scholar, 2024–2025.<br>
-  Research topic: Flash Flood Modelling.
-
-## Master's graduates
-
-* **Dingyan Chen** — Graduated in 2026.<br>
-  Research topic: Differentiable Hydrological Modelling.
-* **Jiarui Xu** — Graduated in 2025.<br>
-  Research topic: River Bathymetry Estimation.
+* **Hancheng Ren**<br>
+  Neural river modelling<br>
+  <small>Beijing Normal University</small>
+* **Shugao Xu**<br>
+  Extreme flood estimation<br>
+  <small>Beijing Normal University</small>
+* **Shengyu Kang**<br>
+  CaMa-Flood-GPU<br>
+  <small>Wuhan University</small>
+* **Jun Liu**<br>
+  Flash flood modelling

@@ -8,7 +8,11 @@
   var input = tools.querySelector("input");
   var status = tools.querySelector("[aria-live]");
   var empty = library.querySelector(".library-empty");
-  var motionToggle = library.querySelector(".library-motion-toggle");
+  var viewToggle = library.querySelector(".library-view-toggle");
+  var hint = library.querySelector(".library-view-hint");
+  var pondHint = hint.textContent;
+  var list = library.querySelector(".paper-list");
+  var key = library.querySelector(".pond-key");
   var peek = library.querySelector(".paper-peek");
   var peekTitle = peek.querySelector("strong");
   var peekCitation = peek.querySelector("span");
@@ -70,6 +74,67 @@
     peek.hidden = true;
   }
 
+  // Reuse each fish's citation and destination so both views stay in sync
+  // as the curated and ORCID records change.
+  function citation(piece) {
+    var link = piece.element.querySelector(".fish-link");
+    var record = piece.element.querySelector("template").content;
+    var item = document.createElement("li");
+    var title = document.createElement("a");
+    title.className = "paper-title";
+    title.href = link.href;
+    title.target = "_blank";
+    title.rel = "noopener noreferrer";
+    title.textContent = link.dataset.paperTitle;
+    item.appendChild(title);
+
+    var authors = record.querySelector(".paper-authors");
+    if (authors) {
+      var container = item;
+      if (authors.textContent.length > 360) {
+        container = document.createElement("details");
+        var summary = document.createElement("summary");
+        summary.textContent = "Show all authors";
+        container.appendChild(summary);
+        item.appendChild(container);
+      }
+      container.appendChild(authors.cloneNode(true));
+    }
+    var source = record.querySelector(".paper-dialog__venue").cloneNode(true);
+    source.className = "paper-source";
+    var doi = record.querySelector(".paper-dialog__doi");
+    var destination = title.cloneNode(false);
+    destination.className = "";
+    destination.textContent = doi ? doi.textContent : record.querySelector("a").textContent.trim();
+    source.appendChild(destination);
+    item.appendChild(source);
+    return item;
+  }
+
+  function renderList() {
+    var years = new Map();
+    collections.forEach(function (collection) {
+      collection.pieces.forEach(function (piece) {
+        if (piece.element.hidden) return;
+        var year = piece.element.querySelector(".fish-link").dataset.paperYear;
+        if (!years.has(year)) years.set(year, []);
+        if (!piece.citation) piece.citation = citation(piece);
+        years.get(year).push(piece.citation);
+      });
+    });
+    var fragment = document.createDocumentFragment();
+    Array.from(years.keys()).sort().reverse().forEach(function (year) {
+      var section = document.createElement("section");
+      var heading = document.createElement("h2");
+      heading.textContent = year;
+      var entries = document.createElement("ol");
+      entries.append(...years.get(year));
+      section.append(heading, entries);
+      fragment.appendChild(section);
+    });
+    list.replaceChildren(fragment);
+  }
+
   function filter() {
     hidePeek();
     var terms = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -91,7 +156,8 @@
 
     empty.hidden = total > 0;
     status.textContent = terms.length ? total + (total === 1 ? " matching paper" : " matching papers") : "";
-    layoutArenas();
+    if (list.hidden) layoutArenas();
+    else renderList();
   }
 
   // Bend the fan tail at the caudal peduncle. Precompute one cycle per colour,
@@ -140,6 +206,7 @@
 
   // Each pond is its own little world. Positions use pixels; speeds use pixels/second.
   function layoutArenas() {
+    if (garden.hidden) return;
     arenas = collections.filter(function (collection) { return !collection.section.hidden; }).map(function (collection) {
       var floor = collection.section.querySelector(".pond-swimmers");
       floor.classList.add("is-swimming");
@@ -482,20 +549,22 @@
   window.addEventListener("resize", function () { hidePeek(); });
 
   tools.hidden = false;
-  function setPaused(paused) {
-    library.classList.toggle("motion-paused", paused);
-    motionToggle.setAttribute("aria-pressed", String(paused));
-    motionToggle.textContent = paused ? "Resume animation" : "Pause animation";
+  viewToggle.hidden = false;
+  function updateMotion() {
+    library.classList.toggle("motion-paused", garden.hidden || reducedMotion.matches);
     document.dispatchEvent(new Event("pond-motion"));
   }
-  motionToggle.hidden = false;
-  setPaused(reducedMotion.matches);
-  motionToggle.addEventListener("click", function () {
-    setPaused(!library.classList.contains("motion-paused"));
+  viewToggle.addEventListener("click", function () {
+    var showList = list.hidden;
+    list.hidden = !showList;
+    garden.hidden = key.hidden = showList;
+    viewToggle.textContent = showList ? "Pond view" : "List view";
+    hint.textContent = showList ? "Publications by year, newest first." : pondHint;
+    updateMotion();
+    filter();
   });
-  if (reducedMotion.addEventListener) reducedMotion.addEventListener("change", function (event) {
-    setPaused(event.matches);
-  });
+  updateMotion();
+  if (reducedMotion.addEventListener) reducedMotion.addEventListener("change", updateMotion);
   input.addEventListener("input", filter);
   filter();
   window.requestAnimationFrame(wander);

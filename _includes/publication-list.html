@@ -18,10 +18,10 @@
   <header class="library-hero">
     <div class="library-hero__copy">
       <h1>{{ page.title | escape }}</h1>
-      <p>Meet the papers. Hover to preview, click to explore.</p>
+      <p class="library-view-hint">Meet the papers. Hover to preview, click to explore.</p>
       <div class="library-hero__actions">
         <a class="site-pill site-pill--dark" href="{{ site.author.googlescholar | escape }}" target="_blank" rel="noopener noreferrer">Google Scholar <span aria-hidden="true">↗</span></a>
-        <button class="site-pill library-motion-toggle" type="button" aria-pressed="false" hidden>Pause animation</button>
+        <button class="site-pill library-view-toggle" type="button" aria-controls="paper-ponds paper-list" hidden>List view</button>
       </div>
     </div>
     <img class="library-hero__art" src="{{ '/images/watershed/study.jpg' | relative_url }}" alt="" decoding="async">
@@ -37,7 +37,7 @@
       <span class="topic--{{ subject }}"><img src="{{ '/images/watershed/fish-' | append: subject | append: '.png' | relative_url }}" alt="">{{ site.data.publication_topics.groups[subject].label | escape }}</span>
     {% endfor %}
   </div>
-  <div class="paper-collections" data-art="{{ '/images/watershed/' | relative_url }}">
+  <div id="paper-ponds" class="paper-collections" data-art="{{ '/images/watershed/' | relative_url }}">
     <canvas class="banks" aria-hidden="true"></canvas>
     <canvas class="cascade" aria-hidden="true"></canvas>
     {% for group in groups %}
@@ -65,6 +65,7 @@
       </section>
     {% endfor %}
   </div>
+  <div id="paper-list" class="paper-list" hidden></div>
   <p class="library-empty" hidden>No matching publications.</p>
   <div class="paper-peek" aria-hidden="true" hidden>
     <strong></strong>

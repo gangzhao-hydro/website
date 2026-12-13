@@ -20,7 +20,7 @@ redirect_from:
   <p><strong>Institute of Science Tokyo (東京科学大学)</strong><br>
   Department of Transdisciplinary Science and Engineering<br>
   School of Environment and Society</p>
-  <p>I’m Gang Zhao (赵刚), a hydrologist working on flood hydrology.</p>
+  <p><em>I’m Gang Zhao (赵刚), a hydrologist working on flood hazard and risk.</em></p>
   <p><strong>Institutional email:</strong> <a href="mailto:zhao.g.eb91@m.isct.ac.jp">zhao.g.eb91@m.isct.ac.jp</a></p>
   <div class="profile-links" aria-label="Academic profiles and contact">
     <a href="https://strdb.s.isct.ac.jp/html/100003457_en.html" target="_blank" rel="noopener noreferrer">Official Science Tokyo faculty profile</a>

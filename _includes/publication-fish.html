@@ -13,6 +13,7 @@
 {% capture citation_line %}{% if venue and venue != '' %}{{ venue }} · {% endif %}{{ include.year }}{% endcapture %}
 <div class="paper-fish topic--{{ include.topic }}">
   <a class="fish-link" href="{{ destination | escape }}" target="_blank" rel="noopener noreferrer"
+    data-paper-year="{{ include.year }}"
     data-paper-title="{{ include.paper.title | escape }}"
     data-paper-citation="{{ citation_line | escape }}"
     aria-label="{{ include.paper.title | escape }} — {{ citation_line | escape }}"
@@ -24,7 +25,7 @@
     <h2 id="paper-dialog-title">{{ include.paper.title | escape }}</h2>
     <p class="paper-dialog__venue">{{ citation_line | escape }}</p>
     {% if include.paper.authors and include.paper.authors != '' %}
-      <p>{{ include.paper.authors | escape | replace: 'Zhao, Gang', '<strong>Zhao, Gang</strong>' | replace: 'Gang Zhao', '<strong>Gang Zhao</strong>' }}</p>
+      <p class="paper-authors">{{ include.paper.authors | escape | replace: 'Zhao, Gang', '<strong>Zhao, Gang</strong>' | replace: 'Gang Zhao', '<strong>Gang Zhao</strong>' }}</p>
     {% endif %}
     {% if include.paper.summary %}<p>{{ include.paper.summary | escape }}</p>{% endif %}
     {% if include.doi != '' %}<p class="paper-dialog__doi">DOI {{ include.doi | escape }}</p>{% endif %}

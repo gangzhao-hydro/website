@@ -450,7 +450,7 @@ a:hover { color: #164863; }
   box-shadow: 0 4px 9px -4px #173d3a48;
   &:hover { background: #163f47; border-color: #163f47; }
 }
-.library-hero__actions .library-motion-toggle { border-radius: 8px; }
+.people-page .archive > ul small { color: #526d6b; font-size: .88em; }
 @media print, (prefers-reduced-motion: reduce) { .motion-frame > canvas { display: none; } }
 
 // The pressed state shows the transparent illustration on first paint.

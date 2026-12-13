@@ -64,4 +64,4 @@ Graduate teaching, Institute of Science Tokyo
 
 ## Research supervision
 
-See [Research Team and Students]({{ '/people/' | relative_url }}) for postdoctoral researchers, current master's students, former visiting scholars, and master's graduates, together with their research topics.
+See [Research Team and Students]({{ '/people/' | relative_url }}) for postdoctoral researchers, master’s students, collaborators and their research topics.

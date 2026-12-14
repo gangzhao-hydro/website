@@ -227,22 +227,62 @@ a:hover { color: #164863; }
   span { display: block; margin-top: 4px; color: $sea; font-size: 14px; }
 }
 .page__footer {
+  // The horizon and ship share one 3:1 scene, anchored to the right on phones.
+  --scene-width: 100vw;
   background: $paper; color: #304e55; border: none; isolation: isolate;
   &::before {
-    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none;
     background:
       linear-gradient(180deg, $paper, transparent 19%),
-      url("../../images/watershed/merry-voyage.jpg") right bottom / 100% auto no-repeat;
+      url("../../images/watershed/voyage-coast.jpg") right bottom / var(--scene-width) auto no-repeat;
+  }
+  footer::before, footer::after {
+    content: ""; display: block; position: absolute; z-index: -1; pointer-events: none;
+  }
+  footer::before {
+    width: calc(var(--scene-width) * .244);
+    aspect-ratio: 1;
+    right: calc(var(--scene-width) * .152);
+    bottom: calc(var(--scene-width) * .023);
+    background: url("../../images/watershed/merry-caravel.png") center / contain no-repeat;
+    transform-origin: 52% 91%;
+  }
+  footer::after {
+    inset: auto 2% 1% 1%; height: calc(var(--scene-width) * .044);
+    background:
+      radial-gradient(ellipse 1% 4% at 15% 28%, white, transparent),
+      radial-gradient(ellipse .6% 3% at 18% 46%, white, transparent),
+      radial-gradient(ellipse 1.1% 4% at 43% 65%, white, transparent),
+      radial-gradient(ellipse .8% 4% at 60% 44%, white, transparent),
+      radial-gradient(ellipse 1% 5% at 87% 69%, white, transparent);
+    opacity: 0;
+  }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    footer::before { animation: caravel-swell 8.6s ease-in-out infinite; }
+    footer::after { animation: sea-glints 4.7s ease-in-out infinite; }
   }
   footer { margin-top: 0; min-height: 32vw; padding-block: 10vw 0; }
   footer > a { display: inline-block; color: $sea; font-weight: 600; margin-bottom: 8px; font-size: 15px; }
   .page__footer-copyright { max-width: 39vw; text-wrap: balance; font: 13px/1.6 $academic-font; margin-top: 5px; }
   @media (max-width: 760px) {
     // Keep the ship and island in view, with the links above the artwork.
-    &::before { top: auto; height: 55vw; background-size: 100% 100%, auto 100%; }
+    --scene-width: 165vw;
+    &::before { top: auto; height: 55vw; }
     footer { padding-block: 12px 56vw; }
     .page__footer-copyright { max-width: none; }
   }
+}
+@keyframes caravel-swell {
+  0%, 100% { transform: translateY(.55%) rotate(-.55deg); }
+  22% { transform: translateY(-1%) rotate(.4deg); }
+  46% { transform: translateY(.65%) rotate(.75deg); }
+  76% { transform: translateY(-.65%) rotate(-.25deg); }
+}
+@keyframes sea-glints {
+  0%, 100% { opacity: 0; transform: translateX(-.35%); }
+  36% { opacity: .95; }
+  62% { opacity: .2; }
+  81% { opacity: .7; transform: translateX(.3%); }
 }
 @media (max-width: 760px) {
   .profile-intro { display: block; }

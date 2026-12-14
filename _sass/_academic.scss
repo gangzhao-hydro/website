@@ -227,24 +227,22 @@ a:hover { color: #164863; }
   span { display: block; margin-top: 4px; color: $sea; font-size: 14px; }
 }
 .page__footer {
-  background: transparent; color: #304e55; border: none; isolation: isolate;
+  background: $paper; color: #304e55; border: none; isolation: isolate;
   &::before {
     content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
     background:
-      linear-gradient(180deg, $paper, transparent 35%),
-      linear-gradient(90deg, rgba(251,249,241,.69), rgba(251,249,241,.26) 52%, transparent 74%),
-      url("../../images/watershed/foothills.jpg") bottom right / 100% 151% no-repeat;
+      linear-gradient(180deg, $paper, transparent 19%),
+      url("../../images/watershed/kingfisher-voyage.jpg") right bottom / 100% auto no-repeat;
   }
-  footer { margin-top: 0; padding-block: clamp(55px, 6vw, 95px) clamp(58px, 6vw, 105px); }
+  footer { margin-top: 0; min-height: 32vw; padding-block: 10vw 0; }
   footer > a { display: inline-block; color: $sea; font-weight: 600; margin-bottom: 8px; font-size: 15px; }
+  .page__footer-copyright { max-width: 39vw; text-wrap: balance; font: 13px/1.6 $academic-font; margin-top: 5px; }
   @media (max-width: 760px) {
-    &::before {
-      background: linear-gradient(180deg, $paper 16%, rgba(251,249,241,.92) 41%, transparent 76%),
-        url("../../images/watershed/foothills.jpg") bottom right / auto 90% no-repeat;
-    }
-    footer { padding-block: 20px 118px; }
+    // Keep the ship and island in view, with the links above the artwork.
+    &::before { top: auto; height: 55vw; background-size: 100% 100%, auto 100%; }
+    footer { padding-block: 12px 56vw; }
+    .page__footer-copyright { max-width: none; }
   }
-  .page__footer-copyright { font: 13px/1.6 $academic-font; margin-top: 5px; }
 }
 @media (max-width: 760px) {
   .profile-intro { display: block; }

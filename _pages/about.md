@@ -60,7 +60,7 @@ I am the **Principal Investigator** of [JSPS KAKENHI project 24K17353](https://k
 
 I completed my PhD in Physical Geography at the University of Bristol in 2022, supervised by Professor Paul Bates and Professor Jeff Neal. From May 2022 to March 2024, I was a Project Researcher at the Institute of Industrial Science, The University of Tokyo, working with [Dr. Dai Yamazaki](https://global-hydrodynamics.github.io/) on the CaMa-Flood global hydrodynamic model.
 
-Since April 2024, I have also held a concurrent appointment as an Associate Research Fellow at the Institute of Industrial Science, The University of Tokyo. My research experience includes collaboration with FATHOM and GAIA Vision Inc. on flood modelling.
+Since April 2024, I have also held a concurrent appointment as an Associate Research Fellow at the Institute of Industrial Science, The University of Tokyo.
 
 [Full CV]({{ '/cv/' | relative_url }})
 
